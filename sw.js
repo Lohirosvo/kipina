@@ -4,7 +4,7 @@
    - Leaflet-karttakirjasto: välimuistista heti, päivitys taustalla.
    - Rajapinnat (haut, sää, tapahtumat) ja karttakuvat menevät aina suoraan verkkoon.
    Päivitä VERSION samalla kun index.html:n APP_VERSION muuttuu. */
-const VERSION = '2026.12.21-2';
+const VERSION = '2026.12.21-3';
 const CACHE = 'kipina-' + VERSION;
 const CORE = [
   './',
