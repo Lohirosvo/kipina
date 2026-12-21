@@ -199,6 +199,18 @@ body[data-mode=l][data-g=n]{--acc:#ff98b0}
 .idea b{display:block;font:600 22px/1.1 "Cormorant Garamond",Georgia,serif}
 .idea span{display:block;font-size:14.5px;color:var(--mute);margin-top:4px}
 .idea.plan{background:var(--acc);color:var(--on);border-color:transparent}.idea.plan span{color:var(--on)}
+#wxbox{margin-bottom:12px}
+.wxq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.wxq p{font-size:15px}
+.wxq .acts,.wxw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wxw button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600}
+.wxw button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:transparent}
+.wxs{font-size:14px;color:var(--mute);margin-top:8px}
+.wxs b{color:var(--ink)}
+.wxoff{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px;padding:8px 0;min-height:36px}
+.idea .wb{display:inline-block;width:auto;margin-top:8px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.25)}
+.idea .wb.g{color:var(--g)}.idea .wb.y{color:var(--y)}.idea .wb.r{color:var(--r)}
+.idea.plan .wb{background:rgba(255,255,255,.35);color:var(--on)}
 .pin i{display:block;width:100%;height:100%;border-radius:50%;background:#a3203c;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);box-sizing:border-box}
 .pin.st i{background:#fff;border:6px solid #a3203c}
 .pin.nu i{font:700 13px/22px Manrope,system-ui,sans-serif;color:#fff;text-align:center;font-style:normal}
@@ -228,6 +240,7 @@ body[data-mode=l][data-g=n]{--acc:#ff98b0}
     </div>
     <div>
       <div class="ihead"><h3>Ehdota</h3><button class="btn" type="button" id="surprise">Yllätä minut</button></div>
+      <div id="wxbox"></div>
       <div class="ideas" id="ideas"></div>
     </div>
   </div>
@@ -792,45 +805,45 @@ function tagLabel(t){
 }
 const IDEAS={
   walk:[
-    {t:'Kahvila ja iltakävely',c:['cafe'],d:'Aloittakaa kahvilla ja jatkakaa kävellen. Liikkeessä juttu kulkee helpommin kuin pöydän ääressä.'},
-    {t:'Auringonlasku rannassa',c:['beach','view'],d:'Katsokaa auringonlaskun aika etukäteen ja olkaa paikalla vähän ennen. Viltti ja termospullo tekevät hetkestä muistettavan.'},
-    {t:'Jäätelökävely',c:['ice'],d:'Kevyt ja leikkisä idea, joka sopii hyvin ensitapaamiseen.'},
-    {t:'Museo tai galleria',c:['museum'],d:'Taide antaa valmiin puheenaiheen. Kysy, mikä teos jäi hänen mieleensä.'},
-    {t:'Illallinen',c:['rest'],d:'Varaa pöytä ikkunan vierestä ja kysy etukäteen, mitä hän ei syö.'},
-    {t:'Elokuvat ja jälkipuinti',c:['cinema'],d:'Elokuva on helppo aloitus, mutta varsinaiset treffit ovat kahvilla jälkeenpäin.'},
-    {t:'Teatteri tai konsertti',c:['culture'],d:'Elävä esitys virittää tunnelman. Varaa paikat vierekkäin ja jätä aikaa keskustelulle.'},
-    {t:'Viinibaari tai pubi',c:['bar'],m:'l',d:'Rauhallinen ilta ja yksi lasi riittävät. Valitse paikka, jossa kuulette toisenne.'}
+    {t:'Kahvila ja iltakävely',w:{k:'mix'},c:['cafe'],d:'Aloittakaa kahvilla ja jatkakaa kävellen. Liikkeessä juttu kulkee helpommin kuin pöydän ääressä.'},
+    {t:'Auringonlasku rannassa',w:{k:'out',sky:1},c:['beach','view'],d:'Katsokaa auringonlaskun aika etukäteen ja olkaa paikalla vähän ennen. Viltti ja termospullo tekevät hetkestä muistettavan.'},
+    {t:'Jäätelökävely',w:{k:'mix'},c:['ice'],d:'Kevyt ja leikkisä idea, joka sopii hyvin ensitapaamiseen.'},
+    {t:'Museo tai galleria',w:{k:'in'},c:['museum'],d:'Taide antaa valmiin puheenaiheen. Kysy, mikä teos jäi hänen mieleensä.'},
+    {t:'Illallinen',w:{k:'in'},c:['rest'],d:'Varaa pöytä ikkunan vierestä ja kysy etukäteen, mitä hän ei syö.'},
+    {t:'Elokuvat ja jälkipuinti',w:{k:'in'},c:['cinema'],d:'Elokuva on helppo aloitus, mutta varsinaiset treffit ovat kahvilla jälkeenpäin.'},
+    {t:'Teatteri tai konsertti',w:{k:'in'},c:['culture'],d:'Elävä esitys virittää tunnelman. Varaa paikat vierekkäin ja jätä aikaa keskustelulle.'},
+    {t:'Viinibaari tai pubi',w:{k:'in'},c:['bar'],m:'l',d:'Rauhallinen ilta ja yksi lasi riittävät. Valitse paikka, jossa kuulette toisenne.'}
   ],
   bike:[
-    {t:'Eväsretki',c:['picnic','park'],d:'Pakatkaa eväät yhdessä ja pyöräilkää piknikpaikalle. Tarkista metsäpalovaroitus ennen nuotiota.'},
-    {t:'Uimaranta',c:['beach'],d:'Kesäpäivän klassikko: uinti, pyyhe nurmelle ja juttua auringossa.'},
-    {t:'Näköalapaikka tai lintutorni',c:['view','bird'],d:'Hiljainen katselu yhdessä luo läheisyyttä ilman sanoja.'},
-    {t:'Minigolf tai keilailu',c:['fun'],d:'Pieni kilpailu ja paljon naurua. Hyvä valinta, jos ensitreffit jännittävät.'},
-    {t:'Kahvila matkan päässä',c:['cafe'],d:'Valitse kahvila, joka on hänelle uusi. Matka on puolet treffeistä.'}
+    {t:'Eväsretki',w:{k:'out'},c:['picnic','park'],d:'Pakatkaa eväät yhdessä ja pyöräilkää piknikpaikalle. Tarkista metsäpalovaroitus ennen nuotiota.'},
+    {t:'Uimaranta',w:{k:'out',swim:1},c:['beach'],d:'Kesäpäivän klassikko: uinti, pyyhe nurmelle ja juttua auringossa.'},
+    {t:'Näköalapaikka tai lintutorni',w:{k:'out'},c:['view','bird'],d:'Hiljainen katselu yhdessä luo läheisyyttä ilman sanoja.'},
+    {t:'Minigolf tai keilailu',w:{k:'mix'},c:['fun'],d:'Pieni kilpailu ja paljon naurua. Hyvä valinta, jos ensitreffit jännittävät.'},
+    {t:'Kahvila matkan päässä',w:{k:'in'},c:['cafe'],d:'Valitse kahvila, joka on hänelle uusi. Matka on puolet treffeistä.'}
   ],
   ebike:[
-    {t:'Laavu ja nuotio',c:['laavu','picnic'],d:'Makkaraa, nokipannukahvit ja hiljaisuus. Tarkista metsäpalovaroitus ja ota kuivat sytykkeet mukaan.'},
-    {t:'Kartano tai linna',c:['manor'],d:'Historiallinen miljöö tekee tavallisesta kahvihetkestä juhlavan.'},
-    {t:'Tanssilava',c:['dance'],d:'Lavakausi on kesällä. Tarkista tanssi-illat lavan omilta sivuilta.'},
-    {t:'Yleinen sauna',c:['sauna'],d:'Suomalaisin treffi: löylyt, uinti ja kylmä juoma kuistilla. Tarkista paikan käytännöt, esimerkiksi uima-asut, etukäteen.'},
-    {t:'Luontoretki',c:['nature'],d:'Merkitty reitti, eväät ja koko päivä aikaa. Sähköpyörällä pääsee kauemmas hikoilematta.'}
+    {t:'Laavu ja nuotio',w:{k:'out'},c:['laavu','picnic'],d:'Makkaraa, nokipannukahvit ja hiljaisuus. Tarkista metsäpalovaroitus ja ota kuivat sytykkeet mukaan.'},
+    {t:'Kartano tai linna',w:{k:'mix'},c:['manor'],d:'Historiallinen miljöö tekee tavallisesta kahvihetkestä juhlavan.'},
+    {t:'Tanssilava',w:{k:'out',summer:1},c:['dance'],d:'Lavakausi on kesällä. Tarkista tanssi-illat lavan omilta sivuilta.'},
+    {t:'Yleinen sauna',w:{k:'in',cold:1},c:['sauna'],d:'Suomalaisin treffi: löylyt, uinti ja kylmä juoma kuistilla. Tarkista paikan käytännöt, esimerkiksi uima-asut, etukäteen.'},
+    {t:'Luontoretki',w:{k:'out'},c:['nature'],d:'Merkitty reitti, eväät ja koko päivä aikaa. Sähköpyörällä pääsee kauemmas hikoilematta.'}
   ],
   car:[
-    {t:'Majakka ja meri',c:['lighthouse','view'],d:'Ajakaa merelle auringonlaskuun. Viltti, termospullo ja tuuli hiuksissa.'},
-    {t:'Kartano- tai linnapäivä',c:['manor'],d:'Opastettu kierros, puutarha ja kahvila: koko päivän ohjelma valmiina.'},
-    {t:'Kansallispuisto',c:['nature'],d:'Kevyt patikka, eväät ja auringonlasku kotimatkalla.'},
-    {t:'Tanssilava kauempana',c:['dance'],d:'Uusi lava tuo uudet kasvot ja uuden tunnelman.'},
-    {t:'Viinitila tai pienpanimo',c:['winery'],d:'Maistelua ja tarinoita tekijöiltä. Sopikaa kuski etukäteen tai yöpykää lähellä.'},
-    {t:'Kylpylä',c:['spa'],m:'l',d:'Lämmin vesi ja kiireetön päivä kahdestaan.'},
-    {t:'Hotelliyö',c:['hotel'],m:'l',d:'Uusi kaupunki ja yö ilman arjen ääniä. Varaa samaksi illaksi pöytä ravintolasta.'},
-    {t:'Teatteri toisessa kaupungissa',c:['culture'],d:'Esitys, illallinen ja kotimatka keskustellen.'}
+    {t:'Majakka ja meri',w:{k:'out',sky:1},c:['lighthouse','view'],d:'Ajakaa merelle auringonlaskuun. Viltti, termospullo ja tuuli hiuksissa.'},
+    {t:'Kartano- tai linnapäivä',w:{k:'mix'},c:['manor'],d:'Opastettu kierros, puutarha ja kahvila: koko päivän ohjelma valmiina.'},
+    {t:'Kansallispuisto',w:{k:'out'},c:['nature'],d:'Kevyt patikka, eväät ja auringonlasku kotimatkalla.'},
+    {t:'Tanssilava kauempana',w:{k:'out',summer:1},c:['dance'],d:'Uusi lava tuo uudet kasvot ja uuden tunnelman.'},
+    {t:'Viinitila tai pienpanimo',w:{k:'in'},c:['winery'],d:'Maistelua ja tarinoita tekijöiltä. Sopikaa kuski etukäteen tai yöpykää lähellä.'},
+    {t:'Kylpylä',w:{k:'in'},c:['spa'],m:'l',d:'Lämmin vesi ja kiireetön päivä kahdestaan.'},
+    {t:'Hotelliyö',w:{k:'in'},c:['hotel'],m:'l',d:'Uusi kaupunki ja yö ilman arjen ääniä. Varaa samaksi illaksi pöytä ravintolasta.'},
+    {t:'Teatteri toisessa kaupungissa',w:{k:'in'},c:['culture'],d:'Esitys, illallinen ja kotimatka keskustellen.'}
   ]
 };
 const PLANS={
-  walk:()=>({t:'Kävelytreffit',s:[['Kahvi',['cafe']],['Kävely',['park','beach','view']],['Jälkiruoka',['ice','rest']]]}),
-  bike:()=>({t:'Pyöräretki eväillä',s:[['Lähtökahvit',['cafe']],['Maisema',['view','bird','beach']],['Eväät',['picnic','laavu']]]}),
-  ebike:()=>({t:'Sähköpyörällä maalle',s:[['Kahvila tai kartano',['cafe','manor']],['Luonto',['laavu','picnic','view']],['Uinti tai löylyt',['beach','sauna']]]}),
-  car:()=>({t:'Päiväretki',s:[['Maisema',['lighthouse','view','nature']],['Illallinen',['rest']],mode==='l'?['Yö',['hotel']]:['Iltakahvit',['cafe']]]})
+  walk:()=>({w:{k:'mix'},t:'Kävelytreffit',s:[['Kahvi',['cafe']],['Kävely',['park','beach','view']],['Jälkiruoka',['ice','rest']]]}),
+  bike:()=>({w:{k:'out'},t:'Pyöräretki eväillä',s:[['Lähtökahvit',['cafe']],['Maisema',['view','bird','beach']],['Eväät',['picnic','laavu']]]}),
+  ebike:()=>({w:{k:'out'},t:'Sähköpyörällä maalle',s:[['Kahvila tai kartano',['cafe','manor']],['Luonto',['laavu','picnic','view']],['Uinti tai löylyt',['beach','sauna']]]}),
+  car:()=>({w:{k:'mix'},t:'Päiväretki',s:[['Maisema',['lighthouse','view','nature']],['Illallinen',['rest']],mode==='l'?['Yö',['hotel']]:['Iltakahvit',['cafe']]]})
 };
 const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','rest'],['syöm','rest'],['baari','bar'],['pubi','bar'],['jääte','ice'],['puist','park'],['ranta','beach'],['uima','beach'],['näköal','view'],['näkötorn','view'],['torni','view'],['lintu','bird'],['museo','museum'],['galler','museum'],['taide','museum'],['teatter','culture'],['konsert','culture'],['kulttuur','culture'],['elokuv','cinema'],['leffa','cinema'],['kino','cinema'],['piknik','picnic'],['eväs','picnic'],['nuotio','picnic'],['grilli','picnic'],['laavu','laavu'],['kota','laavu'],['tanssi','dance'],['lava','dance'],['sauna','sauna'],['löyly','sauna'],['avanto','sauna'],['kylpyl','spa'],['vesipuist','spa'],['kartano','manor'],['linna','manor'],['majak','lighthouse'],['kansallispuist','nature'],['luonto','nature'],['suojelu','nature'],['retkeil','nature'],['viini','winery'],['panimo','winery'],['olut','winery'],['hotel','hotel'],['yöpy','hotel'],['majoit','hotel'],['minigolf','fun'],['keila','fun'],['nähtäv','attraction']];
 /* Kipinän omat varapaikat: näytetään vain, jos haku ei muuten löydä niitä */
@@ -894,7 +907,7 @@ function drawStart(fit){
   if(fit) map.fitBounds(ring.getBounds(),{padding:[12,12]});
 }
 function resetResults(){runId++;lastGpx=null;if(layer) layer.clearLayers();lastP=[];marks=[];$('klist').innerHTML='';kStatus('');}
-function setStart(lat,lon,name){start={lat:+lat,lon:+lon,name};saveK();resetResults();drawStart(true);}
+function setStart(lat,lon,name){start={lat:+lat,lon:+lon,name};saveK();resetResults();drawStart(true);if(wxPref===true) loadWx();}
 function setT(t){tmode=t;saveK();resetResults();renderIdeas();drawStart(true);}
 function qHash(q){let h=0;for(let i=0;i<q.length;i++) h=(h*31+q.charCodeAt(i))|0;return 'kq'+h;}
 function cacheGet(q){try{const c=JSON.parse(localStorage.getItem(qHash(q))||'null');if(c&&Date.now()-c.t<7*864e5) return c.j;}catch(e){}return null;}
@@ -1158,10 +1171,107 @@ function canShareFile(){try{const f=new File(['x'],'t.gpx',{type:'application/gp
 const TULI='<p class="startrow"><a class="btn" href="https://tulipaikat.com/" target="_blank" rel="noopener">Lisää nuotiopaikkoja ja laavuja: Tulipaikat.com</a></p>';
 const tuliFor=cats=>cats.some(c=>c==='laavu'||c==='picnic')?TULI:'';
 
+/* Sää: Ilmatieteen laitoksen avoin data (CC BY 4.0), sama haku kuin Hoitajanapurissa */
+const FMI_URL='https://opendata.fmi.fi/wfs',FMI_NS='http://xml.fmi.fi/schema/wfs/2.0',WX_PARAMS='Temperature,FeelsLike,WindSpeedMS,Precipitation1h,PoP,TotalCloudCover';
+let wxPref=null,wxWhen='ilta',wx=null,wxErr='',wxKey='';
+try{const v=JSON.parse(localStorage.getItem('kipina-saa')||'null');if(v){wxPref=v.on;if(v.when) wxWhen=v.when;}}catch(e){}
+const saveWx=()=>{try{localStorage.setItem('kipina-saa',JSON.stringify({on:wxPref,when:wxWhen}));}catch(e){}};
+function sunTimes(date,lat,lon){
+  const r=Math.PI/180,d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);
+  const n=Math.round(d.getTime()/864e5+2440587.5-2451545.0+0.0008);
+  const Js=n-lon/360,M=(357.5291+0.98560028*Js)%360;
+  const C=1.9148*Math.sin(M*r)+0.02*Math.sin(2*M*r)+0.0003*Math.sin(3*M*r);
+  const L=(M+C+180+102.9372)%360;
+  const Jt=2451545+Js+0.0053*Math.sin(M*r)-0.0069*Math.sin(2*L*r);
+  const sd=Math.sin(L*r)*Math.sin(23.4397*r),cd=Math.cos(Math.asin(sd));
+  const cw=(Math.sin(-0.833*r)-Math.sin(lat*r)*sd)/(Math.cos(lat*r)*cd);
+  if(cw>1) return {polar:'yö'};
+  if(cw<-1) return {polar:'päivä'};
+  const w=Math.acos(cw)/r,toD=J=>new Date((J-2440587.5)*864e5);
+  return {rise:toD(Jt-w/360),set:toD(Jt+w/360)};
+}
+const hm=d=>`${d.getHours()}.${String(d.getMinutes()).padStart(2,'0')}`;
+function wxWindow(){
+  const now=new Date(),day=(o,h)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+o,h);
+  if(wxWhen==='nyt') return {a:now,b:new Date(now.getTime()+3*36e5),lab:'Seuraavat 3 tuntia'};
+  if(wxWhen==='ilta'&&now.getHours()<21) return {a:new Date(Math.max(now,day(0,18))),b:day(0,22),lab:'Tänä iltana 18–22'};
+  if(wxWhen==='hpaiva') return {a:day(1,12),b:day(1,16),lab:'Huomenna päivällä 12–16'};
+  return {a:day(1,18),b:day(1,22),lab:'Huomenna illalla 18–22'};
+}
+async function loadWx(){
+  if(wxPref!==true) return;
+  const W=wxWindow(),key=[start.lat.toFixed(2),start.lon.toFixed(2),wxWhen,W.a.getHours(),W.a.getDate()].join('|');
+  if(key===wxKey&&wx) {renderIdeas();return;}
+  wxKey=key;wx=null;wxErr='';renderIdeas();
+  const iso=d=>new Date(Math.floor(d.getTime()/36e5)*36e5).toISOString().replace(/\.\d{3}Z$/,'Z');
+  const url=FMI_URL+'?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::forecast::edited::weather::scandinavia::point::simple'
+    +'&latlon='+start.lat.toFixed(4)+','+start.lon.toFixed(4)+'&timestep=60&starttime='+iso(W.a)+'&endtime='+iso(new Date(W.b.getTime()+36e5))+'&parameters='+WX_PARAMS;
+  try{
+    const r=await fetch(url);if(!r.ok) throw new Error(String(r.status));
+    const doc=new DOMParser().parseFromString(await r.text(),'application/xml');
+    const v={};
+    for(const el of doc.getElementsByTagNameNS(FMI_NS,'BsWfsElement')){
+      const g=n=>{const x=el.getElementsByTagNameNS(FMI_NS,n)[0];return x?x.textContent.trim():'';};
+      const t=Date.parse(g('Time')),p=g('ParameterName'),val=parseFloat(g('ParameterValue'));
+      if(isFinite(val)&&t>=W.a.getTime()-36e5&&t<=W.b.getTime()) (v[p]=v[p]||[]).push(val);
+    }
+    if(!(v.Temperature||[]).length) throw new Error('tyhjä');
+    if(key!==wxKey) return;
+    const mn=a=>a&&a.length?Math.min(...a):NaN,mx=a=>a&&a.length?Math.max(...a):NaN,sum=a=>(a||[]).reduce((x,y)=>x+y,0),avg=a=>a&&a.length?sum(a)/a.length:NaN;
+    const st=sunTimes(W.a,start.lat,start.lon);
+    const dark=st.polar==='yö'||(st.set&&(W.a>=st.set||W.b<=st.rise));
+    wx={W,tMin:mn(v.Temperature),tMax:mx(v.Temperature),feel:mn(v.FeelsLike),wind:mx(v.WindSpeedMS),rain:sum(v.Precipitation1h),rainMax:mx(v.Precipitation1h),pop:mx(v.PoP),cloud:avg(v.TotalCloudCover),st,dark};
+  }catch(e){if(key!==wxKey) return;wxErr=inPreview?'Sääennuste ei toimi Clauden esikatselussa.':'Sääennustetta ei saatu juuri nyt. Ehdotukset ovat tavallisessa järjestyksessä.';}
+  renderIdeas();
+}
+const TX={walk:.3,bike:.65,ebike:.65,car:0};
+function wxScore(w){
+  if(!wx||!w) return null;
+  const f=Math.max({in:.1,mix:.55,out:1}[w.k],TX[tmode]),why=[];let s=100;
+  const n1=x=>x.toFixed(1).replace('.',',');
+  const wet=wx.rain>=0.3||wx.pop>=60;
+  if(wet){s-=(wx.rainMax>=2?70:wx.rain>=1?50:30)*f;if(f>=.3) why.push(`sadetta ${n1(wx.rain)} mm`);}
+  if(wx.wind>=8){s-=(wx.wind>=12?35:18)*f;if(f>=.3) why.push(`tuulta ${Math.round(wx.wind)} m/s`);}
+  const cold=wx.feel<=-12&&!w.cold;
+  if(cold){s-=(wx.feel<=-20?40:22)*f;if(f>=.3) why.push(`pakkasta, tuntuu ${Math.round(wx.feel)} °C`);}
+  if(w.swim&&wx.tMax<18){s-=55;why.push('liian kylmä uimiseen');}
+  if(w.sky){if(wx.dark){s-=60;why.push(wx.st.set?`pimeää, aurinko laskee n. ${hm(wx.st.set)}`:'pimeää');}else if(wx.cloud>=80){s-=35;why.push('pilvistä');}}
+  if(w.summer){const m=new Date().getMonth()+1;if(m<5||m>8){s-=50;why.push('lavakausi on kesällä');}}
+  if(w.k==='in'&&(wet||cold||wx.wind>=8)){s+=8;if(!why.length) why.push('sisällä säästä riippumatta');}
+  s=Math.max(0,Math.min(100,Math.round(s)));
+  return {s,why};
+}
+function wxBadge(sc){
+  if(!sc) return '';
+  const [c,l]=sc.s>=80?['g','Säävarma']:sc.s>=55?['y','Sää käy']:['r','Sää ei suosi'];
+  return `<span class="wb ${c}">${l}${sc.why.length?' · '+esc(sc.why[0]):''}</span>`;
+}
+function wxBox(){
+  if(wxPref===null) return `<div class="wxq"><p>Järjestetäänkö ehdotukset sääennusteen mukaan, säävarmin ensin?</p><div class="acts"><button class="btn pri" type="button" data-wx="on">Kyllä, sään mukaan</button><button class="btn" type="button" data-wx="off">Ei kiitos</button></div></div>`;
+  if(wxPref===false) return `<button class="wxoff" type="button" data-wx="on">Järjestä sään mukaan</button>`;
+  const opts=[['nyt','Nyt'],['ilta','Tänä iltana'],['hpaiva','Huomenna päivällä'],['hilta','Huomenna illalla']].filter(([k])=>k!=='ilta'||new Date().getHours()<21);
+  let info;
+  if(wxErr) info=esc(wxErr);
+  else if(!wx) info='Haetaan sääennustetta…';
+  else{
+    const t=Math.round(wx.tMin)===Math.round(wx.tMax)?`${Math.round(wx.tMin)} °C`:`${Math.round(wx.tMin)}…${Math.round(wx.tMax)} °C`;
+    const sun=wx.st.polar?(wx.st.polar==='yö'?'Aurinko ei nouse.':'Aurinko ei laske.'):`Aurinko n. ${hm(wx.st.rise)}–${hm(wx.st.set)}.`;
+    info=`<b>${wx.W.lab}:</b> ${t} (tuntuu ${Math.round(wx.feel)} °C), tuuli enintään ${Math.round(wx.wind)} m/s, sade ${wx.rain.toFixed(1).replace('.',',')} mm${isFinite(wx.pop)?` (todennäköisyys enintään ${Math.round(wx.pop)} %)`:''}, pilvisyys ${Math.round(wx.cloud)} %. ${sun} Lähde: Ilmatieteen laitos.`;
+  }
+  const ew=(wxWhen==='ilta'&&new Date().getHours()>=21)?'hilta':wxWhen;
+  return `<div class="wxw">${opts.map(([k,l])=>`<button type="button" data-wxw="${k}" aria-pressed="${k===ew}">${l}</button>`).join('')}</div><p class="wxs">${info}</p><button class="wxoff" type="button" data-wx="off">Sää pois</button>`;
+}
+
 function renderIdeas(){
+  if(wxPref!==null&&!wx&&!wxErr&&wxPref===true&&!wxKey) loadWx();
+  $('wxbox').innerHTML=wxBox();
+  const P0=PLANS[tmode](),on=wxPref===true&&!!wx;
   curIdeas=IDEAS[tmode].filter(i=>(i.m||'kl').includes(mode));
-  const P0=PLANS[tmode]();
-  $('ideas').innerHTML=`<button class="idea plan" type="button" data-plan="1"><b>Iltasuunnitelma: ${P0.t}</b><span>${P0.s.map(x=>x[0]).join(' → ')}. Kolme pysähdystä toistensa lähellä ja valmis reitti.</span></button>`+curIdeas.map((it,i)=>`<button class="idea" type="button" data-i="${i}"><b>${it.t}</b><span>${it.d}</span></button>`).join('');
+  const items=[{plan:1,sc:on?wxScore(P0.w):null}].concat(curIdeas.map((it,i)=>({i,sc:on?wxScore(it.w):null})));
+  if(on) items.sort((a,b)=>b.sc.s-a.sc.s);
+  $('ideas').innerHTML=items.map(x=>x.plan
+    ?`<button class="idea plan" type="button" data-plan="1"><b>Iltasuunnitelma: ${P0.t}</b><span>${P0.s.map(y=>y[0]).join(' → ')}. Kolme pysähdystä toistensa lähellä ja valmis reitti.</span>${wxBadge(x.sc)}</button>`
+    :`<button class="idea" type="button" data-i="${x.i}"><b>${curIdeas[x.i].t}</b><span>${curIdeas[x.i].d}</span>${wxBadge(x.sc)}</button>`).join('');
 }
 function showMap(){const mb=$('mapbox');if(!mb.classList.contains('big')) mb.scrollIntoView({behavior:smooth(),block:'center'});}
 
@@ -1246,6 +1356,12 @@ $('ideas').addEventListener('click',e=>{
   const b=e.target.closest('.idea');if(!b) return;
   if(b.dataset.plan) runPlan();else runIdea(curIdeas[+b.dataset.i]);
   showMap();
+});
+$('wxbox').addEventListener('click',e=>{
+  const b=e.target.closest('[data-wx]');
+  if(b){wxPref=b.dataset.wx==='on';saveWx();if(wxPref){wxKey='';loadWx();}else renderIdeas();return;}
+  const w=e.target.closest('[data-wxw]');
+  if(w){wxWhen=w.dataset.wxw;saveWx();loadWx();}
 });
 $('surprise').addEventListener('click',()=>{const n=curIdeas.length+1,i=Math.floor(Math.random()*n);if(i===curIdeas.length) runPlan();else runIdea(curIdeas[i]);showMap();});
 $('klist').addEventListener('click',e=>{
