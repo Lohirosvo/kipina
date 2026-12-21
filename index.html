@@ -96,6 +96,7 @@ body[data-mode=l][data-g=n]{--acc:#ff98b0}
       <a class="pn" href="#nainen"><b>Olen nainen</b><span>Opas naisen näkökulmasta</span></a>
     </nav>
     <small>Valinnan jälkeen voit vaihtaa Kipinän (flirtti) ja Liekin (viettely) välillä. Aikuisille.</small>
+    <small class="ver">Versio <span class="appver"></span></small>
   </div>
 </section>
 
@@ -215,6 +216,21 @@ body[data-mode=l][data-g=n]{--acc:#ff98b0}
 .pin.st i{background:#fff;border:6px solid #a3203c}
 .pin.nu i{font:700 13px/22px Manrope,system-ui,sans-serif;color:#fff;text-align:center;font-style:normal}
 .leaflet-container{font:14px/1.45 Manrope,system-ui,sans-serif}
+.bud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.bud span{grid-column:1/-1;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bud button{min-height:40px;padding:0 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13.5px;font-weight:600}
+.bud button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:transparent}
+.evbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.evbox>b{font:600 22px/1.1 "Cormorant Garamond",Georgia,serif}
+.evbox .wxw{margin-top:8px;flex-wrap:nowrap}
+.evbox .wxw button{flex:1 1 auto;padding:0 10px;font-size:13.5px}
+.evbox a{color:var(--acc)}
+.idea .pt{display:inline-block;width:auto;margin:8px 6px 0 0;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.idea.plan .pt{border-color:rgba(255,255,255,.5);color:var(--on)}
+.krow .pt{color:var(--acc);font-weight:600}
+.pin.ev i{background:#e0a23a;border-color:#fff}
+.kmore{margin-top:10px}
+.ksmall a,#klist .none a:not(.btn){color:var(--acc)}
 </style>
 <section class="kartta band" id="kartta">
   <div class="wrap">
@@ -227,6 +243,8 @@ body[data-mode=l][data-g=n]{--acc:#ff98b0}
         <button type="button" data-t="ebike"><b>Sähköpyörä</b><span>25 km</span></button>
         <button type="button" data-t="car"><b>Auto</b><span>125 km</span></button>
       </div>
+      <div class="bud" id="bud" role="group" aria-label="Budjetti"><span>Budjetti</span><button type="button" data-b="all">Kaikki</button><button type="button" data-b="0">Ilmainen</button><button type="button" data-b="1">Edullinen</button><button type="button" data-b="2">Panostus</button></div>
+      <p class="ksmall" id="budNote" hidden>Hinta on arvio paikan tyypistä (edullinen = noin alle 20 € henkeä kohti). Tapahtumissa käytetään EP-Kalenterin hintatietoa.</p>
       <div class="mapbox" id="mapbox">
         <div id="map" aria-label="Kartta"></div>
         <button type="button" id="mapBig">Suurenna</button>
@@ -241,6 +259,7 @@ body[data-mode=l][data-g=n]{--acc:#ff98b0}
     <div>
       <div class="ihead"><h3>Ehdota</h3><button class="btn" type="button" id="surprise">Yllätä minut</button></div>
       <div id="wxbox"></div>
+      <div class="evbox" id="evbox"><b>Tapahtumat lähellä</b><div class="wxw"><button type="button" data-ev="tanaan">Tänään</button><button type="button" data-ev="huomenna">Huomenna</button><button type="button" data-ev="vkl">Viikonloppuna</button></div><p class="wxs">Konsertit, näyttelyt, tanssit ja muut menot lähtöpisteen ympäriltä. Lähde: <a href="https://www.epkalenteri.fi/" target="_blank" rel="noopener">EP-Kalenteri</a> (Etelä-Pohjanmaa).</p></div>
       <div class="ideas" id="ideas"></div>
     </div>
   </div>
@@ -385,6 +404,8 @@ footer p+p{margin-top:6px}
   <div class="wrap">
     <p>Kipinä · opas aikuisille. Sisältö on yleistä ohjeistusta, ei oikeudellista neuvontaa.</p>
     <p>Laki lyhyesti -kortin tiedot tarkistettu 21.12.2026: oikeusministeriö, Tilastokeskus, Yle ja tasa-arvolaki.</p>
+    <p>Kartta © OpenStreetMap-tekijät · Sää: Ilmatieteen laitos · Tapahtumat: EP-Kalenteri, Etelä-Pohjanmaan liitto.</p>
+    <p class="ver">Versio <span class="appver"></span><span class="swst"></span></p>
   </div>
 </footer>
 </main>
@@ -394,6 +415,13 @@ footer p+p{margin-top:6px}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;border-radius:14px;background:none;color:var(--mute);font-size:13px;font-weight:700;cursor:pointer}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-current=page]{color:var(--acc);background:rgba(255,255,255,.05)}
+.sysbar{position:fixed;left:8px;right:8px;z-index:30;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 22px rgba(0,0,0,.4)}
+.sysbar[hidden]{display:none}
+.sysbar .btn{min-height:40px;padding:0 16px;font-size:14px;flex:none}
+#offl{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#app[hidden]~.sysbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.ver{opacity:.75}
+#start small.ver{margin-top:10px;font-size:12px}
 </style>
 <nav class="tabs" aria-label="Näkymä">
   <button type="button" data-v="kartta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Kartta</button>
@@ -401,6 +429,8 @@ footer p+p{margin-top:6px}
   <button type="button" data-v="opas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>Opas</button>
 </nav>
 </div>
+<div class="sysbar" id="upd" role="status" hidden><span>Kipinästä on uusi versio.</span><button class="btn pri" type="button" id="updBtn">Päivitä</button></div>
+<div class="sysbar" id="offl" role="status" hidden><span>Ei verkkoyhteyttä. Opas ja Tutka toimivat, kartta, haut, sää ja tapahtumat tarvitsevat verkon.</span></div>
 
 <style>
 dialog{border:0;border-radius:24px;background:var(--bg2);color:var(--ink);width:min(700px,calc(100vw - 20px));max-height:calc(100svh - 20px);padding:0}
@@ -446,6 +476,7 @@ dialog::backdrop{background:rgba(10,2,5,.72)}
 <script>
 {
 const $=id=>document.getElementById(id);
+const APP_VERSION='2026.12.21'; /* päivitä samalla sw.js:n VERSION */
 const CATS=[['perus','Perusteet'],['hetket','Hetket'],['paikat','Paikat'],['henk','Henkilöt ja asemat'],['juhlat','Juhlat ja merkkipäivät'],['bileet','Bileet'],['arki','Arki'],['sanat','Sanat ja aloitukset'],['viestit','Viestit ja sovellukset'],['pari','Oman kumppanin kanssa'],['ei','Kun vastaus on ei'],['laki','Laki lyhyesti']];
 const LCATS=[['lperus','Viettelyn perusta'],['lvaihe','Vaiheet'],['ltref','Treffit'],['lkos','Kosketus ja suudelma'],['lkutsu','Kutsu ja ovella'],['lpuhe','Sanat ja viestit'],['lpari','Oman kumppanin kanssa'],['ljuhla','Juhlat ja merkkipäivät'],['lei','Kun hän ei halua'],['laki','Laki lyhyesti']];
 const CN=Object.fromEntries(CATS.concat(LCATS));
@@ -806,45 +837,45 @@ function tagLabel(t){
 }
 const IDEAS={
   walk:[
-    {t:'Kahvila ja iltakävely',w:{k:'mix'},c:['cafe'],d:'Aloittakaa kahvilla ja jatkakaa kävellen. Liikkeessä juttu kulkee helpommin kuin pöydän ääressä.'},
-    {t:'Auringonlasku rannassa',w:{k:'out',sky:1},c:['beach','view'],d:'Katsokaa auringonlaskun aika etukäteen ja olkaa paikalla vähän ennen. Viltti ja termospullo tekevät hetkestä muistettavan.'},
-    {t:'Jäätelökävely',w:{k:'mix'},c:['ice'],d:'Kevyt ja leikkisä idea, joka sopii hyvin ensitapaamiseen.'},
-    {t:'Museo tai galleria',w:{k:'in'},c:['museum'],d:'Taide antaa valmiin puheenaiheen. Kysy, mikä teos jäi hänen mieleensä.'},
-    {t:'Illallinen',w:{k:'in'},c:['rest'],d:'Varaa pöytä ikkunan vierestä ja kysy etukäteen, mitä hän ei syö.'},
-    {t:'Elokuvat ja jälkipuinti',w:{k:'in'},c:['cinema'],d:'Elokuva on helppo aloitus, mutta varsinaiset treffit ovat kahvilla jälkeenpäin.'},
-    {t:'Teatteri tai konsertti',w:{k:'in'},c:['culture'],d:'Elävä esitys virittää tunnelman. Varaa paikat vierekkäin ja jätä aikaa keskustelulle.'},
-    {t:'Viinibaari tai pubi',w:{k:'in'},c:['bar'],m:'l',d:'Rauhallinen ilta ja yksi lasi riittävät. Valitse paikka, jossa kuulette toisenne.'}
+    {t:'Kahvila ja iltakävely',p:1,w:{k:'mix'},c:['cafe'],d:'Aloittakaa kahvilla ja jatkakaa kävellen. Liikkeessä juttu kulkee helpommin kuin pöydän ääressä.'},
+    {t:'Auringonlasku rannassa',p:0,w:{k:'out',sky:1},c:['beach','view'],d:'Katsokaa auringonlaskun aika etukäteen ja olkaa paikalla vähän ennen. Viltti ja termospullo tekevät hetkestä muistettavan.'},
+    {t:'Jäätelökävely',p:1,w:{k:'mix'},c:['ice'],d:'Kevyt ja leikkisä idea, joka sopii hyvin ensitapaamiseen.'},
+    {t:'Museo tai galleria',p:1,w:{k:'in'},c:['museum'],d:'Taide antaa valmiin puheenaiheen. Kysy, mikä teos jäi hänen mieleensä.'},
+    {t:'Illallinen',p:2,w:{k:'in'},c:['rest'],d:'Varaa pöytä ikkunan vierestä ja kysy etukäteen, mitä hän ei syö.'},
+    {t:'Elokuvat ja jälkipuinti',p:1,w:{k:'in'},c:['cinema'],d:'Elokuva on helppo aloitus, mutta varsinaiset treffit ovat kahvilla jälkeenpäin.'},
+    {t:'Teatteri tai konsertti',p:2,w:{k:'in'},c:['culture'],d:'Elävä esitys virittää tunnelman. Varaa paikat vierekkäin ja jätä aikaa keskustelulle.'},
+    {t:'Viinibaari tai pubi',p:1,w:{k:'in'},c:['bar'],m:'l',d:'Rauhallinen ilta ja yksi lasi riittävät. Valitse paikka, jossa kuulette toisenne.'}
   ],
   bike:[
-    {t:'Eväsretki',w:{k:'out'},c:['picnic','park'],d:'Pakatkaa eväät yhdessä ja pyöräilkää piknikpaikalle. Tarkista metsäpalovaroitus ennen nuotiota.'},
-    {t:'Uimaranta',w:{k:'out',swim:1},c:['beach'],d:'Kesäpäivän klassikko: uinti, pyyhe nurmelle ja juttua auringossa.'},
-    {t:'Näköalapaikka tai lintutorni',w:{k:'out'},c:['view','bird'],d:'Hiljainen katselu yhdessä luo läheisyyttä ilman sanoja.'},
-    {t:'Minigolf tai keilailu',w:{k:'mix'},c:['fun'],d:'Pieni kilpailu ja paljon naurua. Hyvä valinta, jos ensitreffit jännittävät.'},
-    {t:'Kahvila matkan päässä',w:{k:'in'},c:['cafe'],d:'Valitse kahvila, joka on hänelle uusi. Matka on puolet treffeistä.'}
+    {t:'Eväsretki',p:0,w:{k:'out'},c:['picnic','park'],d:'Pakatkaa eväät yhdessä ja pyöräilkää piknikpaikalle. Tarkista metsäpalovaroitus ennen nuotiota.'},
+    {t:'Uimaranta',p:0,w:{k:'out',swim:1},c:['beach'],d:'Kesäpäivän klassikko: uinti, pyyhe nurmelle ja juttua auringossa.'},
+    {t:'Näköalapaikka tai lintutorni',p:0,w:{k:'out'},c:['view','bird'],d:'Hiljainen katselu yhdessä luo läheisyyttä ilman sanoja.'},
+    {t:'Minigolf tai keilailu',p:1,w:{k:'mix'},c:['fun'],d:'Pieni kilpailu ja paljon naurua. Hyvä valinta, jos ensitreffit jännittävät.'},
+    {t:'Kahvila matkan päässä',p:1,w:{k:'in'},c:['cafe'],d:'Valitse kahvila, joka on hänelle uusi. Matka on puolet treffeistä.'}
   ],
   ebike:[
-    {t:'Laavu ja nuotio',w:{k:'out'},c:['laavu','picnic'],d:'Makkaraa, nokipannukahvit ja hiljaisuus. Tarkista metsäpalovaroitus ja ota kuivat sytykkeet mukaan.'},
-    {t:'Kartano tai linna',w:{k:'mix'},c:['manor'],d:'Historiallinen miljöö tekee tavallisesta kahvihetkestä juhlavan.'},
-    {t:'Tanssilava',w:{k:'out',summer:1},c:['dance'],d:'Lavakausi on kesällä. Tarkista tanssi-illat lavan omilta sivuilta.'},
-    {t:'Yleinen sauna',w:{k:'in',cold:1},c:['sauna'],d:'Suomalaisin treffi: löylyt, uinti ja kylmä juoma kuistilla. Tarkista paikan käytännöt, esimerkiksi uima-asut, etukäteen.'},
-    {t:'Luontoretki',w:{k:'out'},c:['nature'],d:'Merkitty reitti, eväät ja koko päivä aikaa. Sähköpyörällä pääsee kauemmas hikoilematta.'}
+    {t:'Laavu ja nuotio',p:0,w:{k:'out'},c:['laavu','picnic'],d:'Makkaraa, nokipannukahvit ja hiljaisuus. Tarkista metsäpalovaroitus ja ota kuivat sytykkeet mukaan.'},
+    {t:'Kartano tai linna',p:1,w:{k:'mix'},c:['manor'],d:'Historiallinen miljöö tekee tavallisesta kahvihetkestä juhlavan.'},
+    {t:'Tanssilava',p:1,w:{k:'out',summer:1},c:['dance'],d:'Lavakausi on kesällä. Tarkista tanssi-illat lavan omilta sivuilta.'},
+    {t:'Yleinen sauna',p:1,w:{k:'in',cold:1},c:['sauna'],d:'Suomalaisin treffi: löylyt, uinti ja kylmä juoma kuistilla. Tarkista paikan käytännöt, esimerkiksi uima-asut, etukäteen.'},
+    {t:'Luontoretki',p:0,w:{k:'out'},c:['nature'],d:'Merkitty reitti, eväät ja koko päivä aikaa. Sähköpyörällä pääsee kauemmas hikoilematta.'}
   ],
   car:[
-    {t:'Majakka ja meri',w:{k:'out',sky:1},c:['lighthouse','view'],d:'Ajakaa merelle auringonlaskuun. Viltti, termospullo ja tuuli hiuksissa.'},
-    {t:'Kartano- tai linnapäivä',w:{k:'mix'},c:['manor'],d:'Opastettu kierros, puutarha ja kahvila: koko päivän ohjelma valmiina.'},
-    {t:'Kansallispuisto',w:{k:'out'},c:['nature'],d:'Kevyt patikka, eväät ja auringonlasku kotimatkalla.'},
-    {t:'Tanssilava kauempana',w:{k:'out',summer:1},c:['dance'],d:'Uusi lava tuo uudet kasvot ja uuden tunnelman.'},
-    {t:'Viinitila tai pienpanimo',w:{k:'in'},c:['winery'],d:'Maistelua ja tarinoita tekijöiltä. Sopikaa kuski etukäteen tai yöpykää lähellä.'},
-    {t:'Kylpylä',w:{k:'in'},c:['spa'],m:'l',d:'Lämmin vesi ja kiireetön päivä kahdestaan.'},
-    {t:'Hotelliyö',w:{k:'in'},c:['hotel'],m:'l',d:'Uusi kaupunki ja yö ilman arjen ääniä. Varaa samaksi illaksi pöytä ravintolasta.'},
-    {t:'Teatteri toisessa kaupungissa',w:{k:'in'},c:['culture'],d:'Esitys, illallinen ja kotimatka keskustellen.'}
+    {t:'Majakka ja meri',p:0,w:{k:'out',sky:1},c:['lighthouse','view'],d:'Ajakaa merelle auringonlaskuun. Viltti, termospullo ja tuuli hiuksissa.'},
+    {t:'Kartano- tai linnapäivä',p:1,w:{k:'mix'},c:['manor'],d:'Opastettu kierros, puutarha ja kahvila: koko päivän ohjelma valmiina.'},
+    {t:'Kansallispuisto',p:0,w:{k:'out'},c:['nature'],d:'Kevyt patikka, eväät ja auringonlasku kotimatkalla.'},
+    {t:'Tanssilava kauempana',p:1,w:{k:'out',summer:1},c:['dance'],d:'Uusi lava tuo uudet kasvot ja uuden tunnelman.'},
+    {t:'Viinitila tai pienpanimo',p:2,w:{k:'in'},c:['winery'],d:'Maistelua ja tarinoita tekijöiltä. Sopikaa kuski etukäteen tai yöpykää lähellä.'},
+    {t:'Kylpylä',p:2,w:{k:'in'},c:['spa'],m:'l',d:'Lämmin vesi ja kiireetön päivä kahdestaan.'},
+    {t:'Hotelliyö',p:2,w:{k:'in'},c:['hotel'],m:'l',d:'Uusi kaupunki ja yö ilman arjen ääniä. Varaa samaksi illaksi pöytä ravintolasta.'},
+    {t:'Teatteri toisessa kaupungissa',p:2,w:{k:'in'},c:['culture'],d:'Esitys, illallinen ja kotimatka keskustellen.'}
   ]
 };
 const PLANS={
-  walk:()=>({w:{k:'mix'},t:'Kävelytreffit',s:[['Kahvi',['cafe']],['Kävely',['park','beach','view']],['Jälkiruoka',['ice','rest']]]}),
-  bike:()=>({w:{k:'out'},t:'Pyöräretki eväillä',s:[['Lähtökahvit',['cafe']],['Maisema',['view','bird','beach']],['Eväät',['picnic','laavu']]]}),
-  ebike:()=>({w:{k:'out'},t:'Sähköpyörällä maalle',s:[['Kahvila tai kartano',['cafe','manor']],['Luonto',['laavu','picnic','view']],['Uinti tai löylyt',['beach','sauna']]]}),
-  car:()=>({w:{k:'mix'},t:'Päiväretki',s:[['Maisema',['lighthouse','view','nature']],['Illallinen',['rest']],mode==='l'?['Yö',['hotel']]:['Iltakahvit',['cafe']]]})
+  walk:()=>({p:1,w:{k:'mix'},t:'Kävelytreffit',s:[['Kahvi',['cafe']],['Kävely',['park','beach','view']],['Jälkiruoka',['ice','rest']]]}),
+  bike:()=>({p:1,w:{k:'out'},t:'Pyöräretki eväillä',s:[['Lähtökahvit',['cafe']],['Maisema',['view','bird','beach']],['Eväät',['picnic','laavu']]]}),
+  ebike:()=>({p:1,w:{k:'out'},t:'Sähköpyörällä maalle',s:[['Kahvila tai kartano',['cafe','manor']],['Luonto',['laavu','picnic','view']],['Uinti tai löylyt',['beach','sauna']]]}),
+  car:()=>({p:2,w:{k:'mix'},t:'Päiväretki',s:[['Maisema',['lighthouse','view','nature']],['Illallinen',['rest']],mode==='l'?['Yö',['hotel']]:['Iltakahvit',['cafe']]]})
 };
 const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','rest'],['syöm','rest'],['baari','bar'],['pubi','bar'],['jääte','ice'],['puist','park'],['ranta','beach'],['uima','beach'],['näköal','view'],['näkötorn','view'],['torni','view'],['lintu','bird'],['museo','museum'],['galler','museum'],['taide','museum'],['teatter','culture'],['konsert','culture'],['kulttuur','culture'],['elokuv','cinema'],['leffa','cinema'],['kino','cinema'],['piknik','picnic'],['eväs','picnic'],['nuotio','picnic'],['grilli','picnic'],['laavu','laavu'],['kota','laavu'],['tanssi','dance'],['lava','dance'],['sauna','sauna'],['löyly','sauna'],['avanto','sauna'],['kylpyl','spa'],['vesipuist','spa'],['kartano','manor'],['linna','manor'],['majak','lighthouse'],['kansallispuist','nature'],['luonto','nature'],['suojelu','nature'],['retkeil','nature'],['viini','winery'],['panimo','winery'],['olut','winery'],['hotel','hotel'],['yöpy','hotel'],['majoit','hotel'],['minigolf','fun'],['keila','fun'],['nähtäv','attraction']];
 /* Kipinän omat varapaikat: näytetään vain, jos haku ei muuten löydä niitä */
@@ -1063,26 +1094,28 @@ function toPlaces(js,loose){
     const key=e.type+e.id;
     if(!lab||seen.has(key)) return null;
     seen.add(key);
-    return {lat:+lat,lon:+lon,t,lab,name:t.name||lab,d:hav(start.lat,start.lon,+lat,+lon)};
+    return {lat:+lat,lon:+lon,t,lab,name:t.name||lab,p:placeP(t),d:hav(start.lat,start.lon,+lat,+lon)};
   }).filter(p=>p&&p.d<=km).sort((a,b)=>a.d-b.d);
 }
 function popHTML(p){
   const w=p.t.website||p.t['contact:website']||'';
-  return `<b>${esc(p.name)}</b><br>${esc(p.lab)} · ${fmtKm(p.d)}${p.t._hours?`<br>Aukiolo: ${esc(p.t._hours)}`:p.t.opening_hours?`<br>Aukiolo (OSM): ${esc(p.t.opening_hours)}`:''}<br>${/^https?:\/\//i.test(w)?`<a href="${esc(w)}" target="_blank" rel="noopener">Kotisivu</a> · `:''}<a href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a>`;
+  return `<b>${esc(p.name)}</b><br>${esc(p.lab)} · ${fmtKm(p.d)}${p.p!=null?' · '+PLAB[p.p]+' (arvio)':''}${p.t._hours?`<br>Aukiolo: ${esc(p.t._hours)}`:p.t.opening_hours?`<br>Aukiolo (OSM): ${esc(p.t.opening_hours)}`:''}<br>${/^https?:\/\//i.test(w)?`<a href="${esc(w)}" target="_blank" rel="noopener">Kotisivu</a> · `:''}<a href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a>`;
 }
-const rowHTML=(p,i,step)=>`<div class="krow"><div>${step?`<em>${esc(step)}</em>`:''}<b>${esc(p.name)}</b><span>${esc(p.lab)} · ${fmtKm(p.d)} linnuntietä · ${fmtT(p.d)}</span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a></div></div>`;
+const rowHTML=(p,i,step)=>`<div class="krow"><div>${step?`<em>${esc(step)}</em>`:''}<b>${esc(p.name)}</b><span>${esc(p.lab)} · ${fmtKm(p.d)} linnuntietä · ${fmtT(p.d)}${p.p!=null?` · <span class="pt" style="display:inline" title="Hinta-arvio paikan tyypistä">${PLAB[p.p]}</span>`:''}</span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a></div></div>`;
 function noHits(title){
   kStatus('');
   const T=TM[tmode],nx=TORDER[TORDER.indexOf(tmode)+1];
-  $('klist').innerHTML=`<div class="none"><h2>Ei löytynyt</h2><p>Hakualueelta (${T.n.toLowerCase()} enintään ${T.km} km) ei löytynyt: ${esc(title)}. Kokeile pidempää matkaa tai kysy promptigeneraattorin avulla.</p><div class="acts">${nx?`<button class="btn" type="button" data-kwide="${nx}">Hae pidemmältä: ${TM[nx].n.toLowerCase()} ${TM[nx].km} km</button>`:''}<button class="btn pri" type="button" data-kpg="${esc(title)}">Avaa promptigeneraattori</button></div></div>`;
+  $('klist').innerHTML=`<div class="none"><h2>Ei löytynyt</h2><p>Hakualueelta (${T.n.toLowerCase()} enintään ${T.km} km) ei löytynyt: ${esc(title)}. Kokeile pidempää matkaa tai kysy promptigeneraattorin avulla.</p><div class="acts">${nx?`<button class="btn" type="button" data-kwide="${nx}">Hae pidemmältä: ${TM[nx].n.toLowerCase()} ${TM[nx].km} km</button>`:''}<button class="btn pri" type="button" data-kpg="${esc(title)}">Avaa promptigeneraattori</button></div></div>`+budHidden(noHits.hid||0);
+  noHits.hid=0;
 }
-function showPlaces(P,title,tip){
+function showPlaces(P0,title,tip){
+  const P=P0.filter(p=>budOk(p.p)),hid=P0.length-P.length;
   lastP=P.slice(0,30);marks=[];
-  if(!P.length){noHits(title);return;}
+  if(!P.length){noHits.hid=hid;noHits(title);return;}
   P.slice(0,150).forEach((p,i)=>{const mk=L.marker([p.lat,p.lon],{icon:pinIcon()}).bindPopup(popHTML(p)).addTo(layer);if(i<30) marks.push(mk);});
   const T=TM[tmode];
   kStatus(`${P.length} ${P.length===1?'paikka':'paikkaa'}: ${title}, ${T.n.toLowerCase()} enintään ${T.km} km`);
-  $('klist').innerHTML=(tip?`<p class="ktip">${esc(tip)}</p>`:'')+lastP.map((p,i)=>rowHTML(p,i)).join('');
+  $('klist').innerHTML=(tip?`<p class="ktip">${esc(tip)}</p>`:'')+lastP.map((p,i)=>rowHTML(p,i)).join('')+budHidden(hid);
   map.fitBounds(L.latLngBounds(lastP.map(p=>[p.lat,p.lon]).concat([[start.lat,start.lon]])),{padding:[28,28],maxZoom:15});
 }
 async function runQ(fetcher,title,tip,loose,term,extra,seed){
@@ -1112,6 +1145,8 @@ function findCard(q){
 function runIdea(it){lastRun=()=>runIdea(it);runQ(()=>fetchPlaces(it.c),it.t.toLowerCase(),it.d,false,GT[it.c[0]],tuliFor(it.c),{cats:it.c});}
 function reqSearch(raw){
   const q=raw.trim();if(!q) return;
+  const nq=norm(q);
+  if(/\btapahtum|\bmenoja\b|\bmitä (tänään|huomenna)|\bkeikk/.test(nq)){runEvents(/huomen/.test(nq)?'huomenna':/viikonlop/.test(nq)?'vkl':'tanaan');return;}
   const card=findCard(q);if(card){runCard(card);return;}
   const ws=norm(q).split(/\s+/).filter(Boolean);
   const cats=[...new Set(SYN.filter(([k])=>ws.some(w=>w.startsWith(k))).map(x=>x[1]))];
@@ -1142,13 +1177,13 @@ async function runPlan(){
   try{js=await fetchPlaces(cats,true);}catch(e){if(my===runId) netFail(P0.t.toLowerCase(),GT[P0.s[0][1][0]],e.errs);return;}
   if(my!==runId) return;
   js=addSeeds(js,{cats});
-  const all=toPlaces(js),chosen=[],steps=[];
+  const all0=toPlaces(js),all=all0.filter(p=>budOk(p.p)),chosen=[],steps=[];
   let prev={lat:start.lat,lon:start.lon};
   P0.s.forEach(([lab,cs])=>{
     const c=all.filter(p=>!chosen.includes(p)&&cs.some(k=>CAT[k].m(p.t))).sort((a,b)=>hav(prev.lat,prev.lon,a.lat,a.lon)-hav(prev.lat,prev.lon,b.lat,b.lon))[0];
     if(c){chosen.push(c);steps.push(lab);prev=c;}
   });
-  if(!chosen.length){noHits(P0.t.toLowerCase());return;}
+  if(!chosen.length){noHits.hid=all0.length-all.length;noHits(P0.t.toLowerCase());return;}
   lastP=chosen;marks=chosen.map((p,i)=>L.marker([p.lat,p.lon],{icon:pinIcon('nu',`<i>${i+1}</i>`,28)}).bindPopup(popHTML(p)).addTo(layer));
   L.polyline([[start.lat,start.lon]].concat(chosen.map(p=>[p.lat,p.lon])),{color:'#a3203c',weight:3,dashArray:'2 8',lineCap:'round'}).addTo(layer);
   let len=0,pv=start;chosen.forEach(p=>{len+=hav(pv.lat,pv.lon,p.lat,p.lon);pv=p;});
@@ -1178,6 +1213,164 @@ function gpxFile(){
 function canShareFile(){try{const f=new File(['x'],'t.gpx',{type:'application/gpx+xml'});return !!(navigator.canShare&&navigator.canShare({files:[f]}));}catch(e){return false;}}
 const TULI='<p class="startrow"><a class="btn" href="https://tulipaikat.com/" target="_blank" rel="noopener">Lisää nuotiopaikkoja ja laavuja: Tulipaikat.com</a></p>';
 const tuliFor=cats=>cats.some(c=>c==='laavu'||c==='picnic')?TULI:'';
+
+/* Budjetti: 0 = ilmainen, 1 = edullinen (n. alle 20 €/hlö), 2 = panostus. Paikoissa arvio tyypistä. */
+const PLAB=['Ilmainen','Edullinen','Panostus'];
+const CP={cafe:1,rest:2,bar:1,ice:1,park:0,beach:0,view:0,bird:0,museum:1,culture:2,cinema:1,picnic:0,laavu:0,dance:1,sauna:1,spa:2,manor:1,lighthouse:0,nature:0,winery:2,hotel:2,fun:1};
+let budget='all';
+try{const b=localStorage.getItem('kipina-budj');if(['all','0','1','2'].includes(b)) budget=b;}catch(e){}
+const budOk=p=>budget==='all'||(p!=null&&(budget==='0'?p===0:budget==='1'?p<=1:p===2));
+function placeP(t){
+  if(t.fee==='no') return 0;
+  let p=null;
+  for(const k in CP){if(CP[k]!=null&&CAT[k].m(t)&&(p===null||CP[k]<p)) p=CP[k];}
+  if(p===0&&t.fee==='yes') p=1;
+  return p;
+}
+function evP(offers,txt){
+  if((offers||[]).some(o=>o&&o.is_free===true)) return 0;
+  const n=(String(txt||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0&&x<1000);
+  if(!n.length) return /maksuton|ilmai|vapaa pääsy/i.test(txt||'')?0:null;
+  return Math.max(...n)<=20?1:2;
+}
+function budHidden(n){
+  if(!n||budget==='all') return '';
+  return `<p class="ksmall kmore">Budjetti ${PLAB[+budget].toLowerCase()}: ${n} ${n===1?'tulos on':'tulosta on'} piilotettu. <button class="btn" type="button" data-budall="1">Näytä kaikki hinnat</button></p>`;
+}
+function drawBud(){
+  document.querySelectorAll('#bud button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.b===budget)));
+  $('budNote').hidden=budget==='all';
+}
+function setBud(b){
+  budget=b;try{localStorage.setItem('kipina-budj',b);}catch(e){}
+  drawBud();renderIdeas();
+  if(lastRun&&(lastP.length||$('klist').innerHTML)) lastRun();
+}
+
+/* Tapahtumat: EP-Kalenteri (Etelä-Pohjanmaan liitto), Linked Events -rajapinta.
+   Huom: EP-Kalenteri tallentaa koordinaatit järjestyksessä [leveys, pituus], joten myös aluerajaus (bbox) annetaan siinä järjestyksessä.
+   Jos järjestys joskus korjataan, haku kokeilee myös tavallista järjestystä. */
+const EP_API='https://epkalenteri.linkedevents.fi/v1/event/',EP_WEB='https://www.epkalenteri.fi/event/';
+const KIDS=/lasten|lapsi|lapset|vauva|taapero|satutun|satuhet|muskari|perhe|koululai|nuorten|nuoriso|esikoulu|päiväkoti|leikki|kerho/i;
+const HEL='Europe/Helsinki';
+const evMem=new Map();
+let evKids=false;
+const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+function evRange(w,now){
+  now=now||new Date();
+  const d=o=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+o);
+  if(w==='huomenna') return {w,s:ymd(d(1)),e:ymd(d(1)),lab:'huomenna',multi:false};
+  if(w==='vkl'){
+    const wd=now.getDay();
+    if(wd===5||wd===6||wd===0) return {w,s:ymd(d(0)),e:ymd(d(wd===0?0:7-wd)),lab:'viikonloppuna',multi:wd!==0};
+    return {w,s:ymd(d(5-wd)),e:ymd(d(7-wd)),lab:'viikonloppuna',multi:true};
+  }
+  return {w:'tanaan',s:ymd(d(0)),e:ymd(d(0)),lab:'tänään',multi:false};
+}
+const tx=o=>o?(typeof o==='string'?o:(o.fi||o.en||o.sv||'')):'';
+const toHttps=u=>u?String(u).replace(/^http:\/\//,'https://'):u;
+function epPos(loc){
+  const c=loc&&loc.position&&loc.position.coordinates;
+  if(!c||c.length<2) return null;
+  const a=+c[0],b=+c[1];
+  if(!isFinite(a)||!isFinite(b)) return null;
+  if(a>=59&&a<=71&&b>=18&&b<=33) return {lat:a,lon:b};
+  if(b>=59&&b<=71&&a>=18&&a<=33) return {lat:b,lon:a};
+  return null;
+}
+async function epGet(url){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+  try{
+    const r=await fetch(url,{signal:ac.signal});
+    if(!r.ok){const e=new Error('epkalenteri '+r.status);e.errs=[e.message];throw e;}
+    return await r.json();
+  }catch(e){
+    if(!e.errs) e.errs=['epkalenteri '+(e.name==='AbortError'?'aikakatkaisu':'ei yhteyttä (verkko tai selaimen esto)')];
+    throw e;
+  }finally{clearTimeout(to);}
+}
+async function epEvents(rg){
+  const R=TM[tmode].km,dl=R/111,dn=R/(111*Math.cos(start.lat*Math.PI/180));
+  const la1=(start.lat-dl).toFixed(4),la2=(start.lat+dl).toFixed(4),lo1=(start.lon-dn).toFixed(4),lo2=(start.lon+dn).toFixed(4);
+  const key=[rg.s,rg.e,la1,lo1,la2,lo2].join('|'),hit=evMem.get(key);
+  if(hit&&Date.now()-hit.t<15*6e4) return hit.d;
+  const base=`${EP_API}?include=location&page_size=100&start=${rg.s}&end=${rg.e}`;
+  const tries=[`${base}&bbox=${la1},${lo1},${la2},${lo2}`,`${base}&bbox=${lo1},${la1},${lo2},${la2}`];
+  let out=[];
+  for(const u of tries){
+    let url=u,pages=0;out=[];
+    while(url&&pages<5){const j=await epGet(url);out=out.concat(j.data||[]);url=j.meta&&j.meta.next?toHttps(j.meta.next):null;pages++;}
+    if(out.length) break;
+  }
+  evMem.set(key,{t:Date.now(),d:out});
+  return out;
+}
+function fmtWhen(st,et,rg,hasT){
+  const tm=d=>d.toLocaleTimeString('fi-FI',{timeZone:HEL,hour:'numeric',minute:'2-digit'}).replace(':','.');
+  const dt=d=>d.toLocaleDateString('fi-FI',{timeZone:HEL,day:'numeric',month:'numeric'});
+  const wd=d=>d.toLocaleDateString('fi-FI',{timeZone:HEL,weekday:'short'});
+  if(!st) return '';
+  if(et&&et-st>14*36e5) return `Käynnissä ${dt(st)}–${dt(et)}`;
+  const pre=rg.multi?wd(st)+' ':'';
+  if(!hasT) return pre+dt(st);
+  return pre+tm(st)+(et?'–'+tm(et):'');
+}
+function toEvents(arr,rg){
+  const km=TM[tmode].km,seen=new Set();
+  return arr.map(ev=>{
+    if(!ev||ev.deleted||/cancel/i.test(ev.event_status||'')) return null;
+    const pos=epPos(ev.location);if(!pos) return null;
+    if(!ev.id||seen.has(ev.id)) return null;seen.add(ev.id);
+    const loc=ev.location||{},name=tx(ev.name)||'Tapahtuma',place=tx(loc.name),town=tx(loc.address_locality);
+    const st=ev.start_time?new Date(ev.start_time):null,et=ev.end_time?new Date(ev.end_time):null;
+    const offers=ev.offers||[],ptxt=offers.map(o=>tx(o&&o.price)).filter(Boolean).join(' / ');
+    const free=offers.some(o=>o&&o.is_free===true);
+    const tick=offers.map(o=>tx(o&&o.info_url)).find(u=>/^https?:\/\//i.test(u))||'';
+    const long=!!(st&&et&&et-st>14*36e5);
+    const kids=KIDS.test(name)||(ev.audience_max_age!=null&&+ev.audience_max_age<=15);
+    return {ev:1,id:String(ev.id),lat:pos.lat,lon:pos.lon,name,place,town,st,et,long,free,ptxt,tick,kids,
+      p:evP(offers,ptxt),when:fmtWhen(st,et,rg,ev.has_start_time!==false),t:{},lab:'Tapahtuma',
+      d:hav(start.lat,start.lon,pos.lat,pos.lon),moved:/reschedul|postpon/i.test(ev.event_status||'')};
+  }).filter(e=>e&&e.d<=km).sort((a,b)=>(a.long-b.long)||(a.long?a.d-b.d:(a.st-b.st)||(a.d-b.d)));
+}
+const evPrice=e=>e.free?'Maksuton':e.ptxt?e.ptxt:'Hinta: katso lisätiedot';
+const evURL=e=>/^[\w:.-]+$/.test(e.id)?EP_WEB+e.id:'https://www.epkalenteri.fi/';
+function evPop(e){
+  return `<b>${esc(e.name)}</b><br>${esc(e.when)}${e.moved?' (aika muuttunut)':''}<br>${esc(e.place)}${e.town&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)}<br>${esc(evPrice(e))}<br><a href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a>${e.tick?` · <a href="${esc(e.tick)}" target="_blank" rel="noopener">Liput</a>`:''} · <a href="${esc(dirURL([e]))}" target="_blank" rel="noopener">Reitti</a>`;
+}
+const evRow=(e,i)=>`<div class="krow"><div><em>${esc(e.when)}${e.moved?' · aika muuttunut':''}</em><b>${esc(e.name)}</b><span>${esc(e.place||e.town)}${e.town&&e.place&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)} · <span class="pt" style="display:inline">${esc(evPrice(e))}</span></span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a></div></div>`;
+const EP_SRC='<p class="ksmall">Tapahtumat: <a href="https://www.epkalenteri.fi/" target="_blank" rel="noopener">EP-Kalenteri</a> (Etelä-Pohjanmaan liitto). Tarkista aika ja liput tapahtuman omalta sivulta. Mukana ovat tapahtumat, joilla on karttapiste.</p>';
+async function runEvents(w){
+  lastRun=()=>runEvents(w);
+  initMap();
+  if(!map) return;
+  resetResults();
+  const my=++runId,rg=evRange(w),T=TM[tmode];
+  kStatus(`Haetaan tapahtumia ${rg.lab}…`);
+  let raw;
+  try{raw=await epEvents(rg);}
+  catch(e){
+    if(my!==runId) return;
+    kStatus('');
+    $('klist').innerHTML=`<div class="none"><h2>Tapahtumia ei saatu</h2><p>${inPreview?'Clauden esikatselu estää tapahtumahaun. Julkaistuna GitHub Pagesissa haku toimii.':'EP-Kalenterin palvelin ei vastannut, tai selain esti yhteyden. Kokeile hetken päästä uudelleen tai avaa kalenteri suoraan.'}</p><div class="acts"><button class="btn pri" type="button" data-kretry="1">Yritä uudelleen</button><a class="btn" href="https://www.epkalenteri.fi/" target="_blank" rel="noopener">Avaa EP-Kalenteri</a></div>${e.errs?`<p style="font-size:13px">Palvelin: ${esc(e.errs.join(', '))}</p>`:''}</div>`;
+    return;
+  }
+  if(my!==runId) return;
+  const all=toEvents(raw,rg),nk=all.filter(e=>e.kids).length;
+  const vis=all.filter(e=>evKids||!e.kids),E=vis.filter(e=>budOk(e.p)),hid=vis.length-E.length;
+  const kidBtn=nk?`<p class="ksmall kmore">${evKids?`Mukana ${nk} lasten ja perheiden tapahtumaa.`:`${nk} lasten ja perheiden tapahtumaa on piilotettu.`} <button class="btn" type="button" data-evkids="1">${evKids?'Piilota ne':'Näytä nekin'}</button></p>`:'';
+  if(!E.length){
+    kStatus('');
+    const nx=TORDER[TORDER.indexOf(tmode)+1];
+    $('klist').innerHTML=`<div class="none"><h2>Ei tapahtumia</h2><p>EP-Kalenterista ei löytynyt tapahtumia ${rg.lab} (${T.n.toLowerCase()} enintään ${T.km} km). Kalenteri kattaa Etelä-Pohjanmaan.</p><div class="acts">${nx?`<button class="btn" type="button" data-kwide="${nx}">Hae pidemmältä: ${TM[nx].n.toLowerCase()} ${TM[nx].km} km</button>`:''}<a class="btn" href="https://www.epkalenteri.fi/" target="_blank" rel="noopener">Avaa EP-Kalenteri</a></div></div>`+budHidden(hid)+kidBtn;
+    return;
+  }
+  lastP=E.slice(0,40);marks=[];
+  E.slice(0,150).forEach((e,i)=>{const mk=L.marker([e.lat,e.lon],{icon:pinIcon('ev')}).bindPopup(evPop(e)).addTo(layer);if(i<40) marks.push(mk);});
+  kStatus(`${E.length} ${E.length===1?'tapahtuma':'tapahtumaa'} ${rg.lab}, ${T.n.toLowerCase()} enintään ${T.km} km`);
+  $('klist').innerHTML=lastP.map((e,i)=>evRow(e,i)).join('')+(E.length>lastP.length?`<p class="ksmall">Listassa ${lastP.length} ensimmäistä, kartalla kaikki.</p>`:'')+budHidden(hid)+kidBtn+EP_SRC;
+  map.fitBounds(L.latLngBounds(lastP.map(e=>[e.lat,e.lon]).concat([[start.lat,start.lon]])),{padding:[28,28],maxZoom:15});
+}
 
 /* Sää: Ilmatieteen laitoksen avoin data (CC BY 4.0), sama haku kuin Hoitajanapurissa */
 const FMI_URL='https://opendata.fmi.fi/wfs',FMI_NS='http://xml.fmi.fi/schema/wfs/2.0',WX_PARAMS='Temperature,FeelsLike,WindSpeedMS,Precipitation1h,PoP,TotalCloudCover';
@@ -1274,12 +1467,16 @@ function renderIdeas(){
   if(wxPref!==null&&!wx&&!wxErr&&wxPref===true&&!wxKey) loadWx();
   $('wxbox').innerHTML=wxBox();
   const P0=PLANS[tmode](),on=wxPref===true&&!!wx;
-  curIdeas=IDEAS[tmode].filter(i=>(i.m||'kl').includes(mode));
-  const items=[{plan:1,sc:on?wxScore(P0.w):null}].concat(curIdeas.map((it,i)=>({i,sc:on?wxScore(it.w):null})));
+  const mine=IDEAS[tmode].filter(i=>(i.m||'kl').includes(mode));
+  curIdeas=mine.filter(i=>budOk(i.p));
+  const hid=mine.length-curIdeas.length+(budOk(P0.p)?0:1);
+  const items=(budOk(P0.p)?[{plan:1,sc:on?wxScore(P0.w):null}]:[]).concat(curIdeas.map((it,i)=>({i,sc:on?wxScore(it.w):null})));
   if(on) items.sort((a,b)=>b.sc.s-a.sc.s);
+  const pt=p=>`<span class="pt">${PLAB[p]}</span>`;
   $('ideas').innerHTML=items.map(x=>x.plan
-    ?`<button class="idea plan" type="button" data-plan="1"><b>Iltasuunnitelma: ${P0.t}</b><span>${P0.s.map(y=>y[0]).join(' → ')}. Kolme pysähdystä toistensa lähellä ja valmis reitti.</span>${wxBadge(x.sc)}</button>`
-    :`<button class="idea" type="button" data-i="${x.i}"><b>${curIdeas[x.i].t}</b><span>${curIdeas[x.i].d}</span>${wxBadge(x.sc)}</button>`).join('');
+    ?`<button class="idea plan" type="button" data-plan="1"><b>Iltasuunnitelma: ${P0.t}</b><span>${P0.s.map(y=>y[0]).join(' → ')}. Kolme pysähdystä toistensa lähellä ja valmis reitti.</span>${pt(P0.p)}${wxBadge(x.sc)}</button>`
+    :`<button class="idea" type="button" data-i="${x.i}"><b>${curIdeas[x.i].t}</b><span>${curIdeas[x.i].d}</span>${pt(curIdeas[x.i].p)}${wxBadge(x.sc)}</button>`).join('')
+    +(hid?`<p class="ksmall">Budjetti ${PLAB[+budget].toLowerCase()}: ${hid} ${hid===1?'ehdotus on':'ehdotusta on'} piilotettu. <button class="wxoff" type="button" data-budall="1">Näytä kaikki</button></p>`:'');
 }
 function showMap(){const mb=$('mapbox');if(!mb.classList.contains('big')) mb.scrollIntoView({behavior:smooth(),block:'center'});}
 
@@ -1347,6 +1544,8 @@ $('pgCopy').addEventListener('click',async()=>{
 
 /* Kartan tapahtumat */
 $('tm').addEventListener('click',e=>{const b=e.target.closest('button');if(b) setT(b.dataset.t);});
+$('bud').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.b!==budget) setBud(b.dataset.b);});
+$('evbox').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b) return;runEvents(b.dataset.ev);showMap();});
 $('mapBig').addEventListener('click',()=>{const mb=$('mapbox'),big=mb.classList.toggle('big');$('mapBig').textContent=big?'Pienennä':'Suurenna';document.documentElement.style.overflow=big?'hidden':'';if(map) setTimeout(()=>map.invalidateSize(),50);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mapbox').classList.contains('big')) $('mapBig').click();});
 $('geoBtn').addEventListener('click',()=>{
@@ -1363,6 +1562,7 @@ $('placeForm').addEventListener('submit',async e=>{
 });
 $('reqForm').addEventListener('submit',e=>{e.preventDefault();$('reqQ').blur();reqSearch($('reqQ').value);});
 $('ideas').addEventListener('click',e=>{
+  if(e.target.closest('[data-budall]')){setBud('all');return;}
   const b=e.target.closest('.idea');if(!b) return;
   if(b.dataset.plan) runPlan();else runIdea(curIdeas[+b.dataset.i]);
   showMap();
@@ -1373,12 +1573,14 @@ $('wxbox').addEventListener('click',e=>{
   const w=e.target.closest('[data-wxw]');
   if(w){wxWhen=w.dataset.wxw;saveWx();loadWx();}
 });
-$('surprise').addEventListener('click',()=>{const n=curIdeas.length+1,i=Math.floor(Math.random()*n);if(i===curIdeas.length) runPlan();else runIdea(curIdeas[i]);showMap();});
+$('surprise').addEventListener('click',()=>{const pl=budOk(PLANS[tmode]().p),n=curIdeas.length+(pl?1:0);if(!n) return;const i=Math.floor(Math.random()*n);if(i===curIdeas.length) runPlan();else runIdea(curIdeas[i]);showMap();});
 $('klist').addEventListener('click',e=>{
   const s=e.target.closest('[data-show]');
   if(s){const i=+s.dataset.show,p=lastP[i];if(p&&map){showMap();map.setView([p.lat,p.lon],16);if(marks[i]) marks[i].openPopup();}return;}
   const w=e.target.closest('[data-kwide]');if(w){setT(w.dataset.kwide);if(lastRun) lastRun();return;}
   if(e.target.closest('[data-kretry]')){if(lastRun) lastRun();return;}
+  if(e.target.closest('[data-budall]')){setBud('all');return;}
+  if(e.target.closest('[data-evkids]')){evKids=!evKids;if(lastRun) lastRun();return;}
   if(e.target.closest('[data-gpx]')){const f=gpxFile();if(!f) return;const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return;}
   if(e.target.closest('[data-gpxshare]')){const f=gpxFile();if(!f) return;navigator.share({files:[f],title:lastGpx.title}).catch(()=>{});return;}
   const g=e.target.closest('[data-kpg]');
@@ -1387,6 +1589,32 @@ $('klist').addEventListener('click',e=>{
 
 addEventListener('hashchange',route);
 addEventListener('claude:export',e=>e.detail.setRows('#guide',list().map(c=>({Osio:CN[c.c],Otsikko:c.t,Arvio:c.r?RL[c.r]:'',Kuvaus:c.l,Toimii:(c.ok||[]).join('; '),Vältä:(c.no||[]).join('; '),Vinkki:c.v||''}))));
+
+/* Versio, päivitykset ja offline-tila */
+document.querySelectorAll('.appver').forEach(x=>{x.textContent=APP_VERSION;});
+const swHost=/github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+let swReg=null,swLast=0,swReload=false;
+function showUpd(){$('upd').hidden=false;}
+function swCheck(){if(swReg&&Date.now()-swLast>10*6e4){swLast=Date.now();swReg.update().catch(()=>{});}}
+if('serviceWorker' in navigator&&swHost&&window.isSecureContext){
+  navigator.serviceWorker.addEventListener('message',e=>{
+    const d=e.data||{};
+    if(d.type==='kipina-version'){
+      document.querySelectorAll('.swst').forEach(x=>{x.textContent=' · tallennettu käytettäväksi myös ilman verkkoa';});
+      if(d.version&&d.version!==APP_VERSION) showUpd();
+    }
+  });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    swReg=r;swLast=Date.now();
+    if(navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('kipina-version?');
+  }).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible') swCheck();});
+}
+$('updBtn').addEventListener('click',()=>{if(swReload) return;swReload=true;location.reload();});
+function netState(){$('offl').hidden=navigator.onLine!==false;}
+addEventListener('online',netState);addEventListener('offline',netState);
+netState();
+drawBud();
 
 tutka();
 route();
