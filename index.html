@@ -832,7 +832,22 @@ const PLANS={
   ebike:()=>({t:'Sähköpyörällä maalle',s:[['Kahvila tai kartano',['cafe','manor']],['Luonto',['laavu','picnic','view']],['Uinti tai löylyt',['beach','sauna']]]}),
   car:()=>({t:'Päiväretki',s:[['Maisema',['lighthouse','view','nature']],['Illallinen',['rest']],mode==='l'?['Yö',['hotel']]:['Iltakahvit',['cafe']]]})
 };
-const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','rest'],['syöm','rest'],['baari','bar'],['pubi','bar'],['jääte','ice'],['puist','park'],['ranta','beach'],['uima','beach'],['näköal','view'],['näkötorn','view'],['torni','view'],['lintu','bird'],['museo','museum'],['galler','museum'],['taide','museum'],['teatter','culture'],['konsert','culture'],['kulttuur','culture'],['elokuv','cinema'],['leffa','cinema'],['kino','cinema'],['piknik','picnic'],['eväs','picnic'],['nuotio','picnic'],['grilli','picnic'],['laavu','laavu'],['kota','laavu'],['tanssi','dance'],['lava','dance'],['sauna','sauna'],['löyly','sauna'],['kylpyl','spa'],['vesipuist','spa'],['kartano','manor'],['linna','manor'],['majak','lighthouse'],['kansallispuist','nature'],['luonto','nature'],['suojelu','nature'],['retkeil','nature'],['viini','winery'],['panimo','winery'],['olut','winery'],['hotel','hotel'],['yöpy','hotel'],['majoit','hotel'],['minigolf','fun'],['keila','fun'],['nähtäv','attraction']];
+const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','rest'],['syöm','rest'],['baari','bar'],['pubi','bar'],['jääte','ice'],['puist','park'],['ranta','beach'],['uima','beach'],['näköal','view'],['näkötorn','view'],['torni','view'],['lintu','bird'],['museo','museum'],['galler','museum'],['taide','museum'],['teatter','culture'],['konsert','culture'],['kulttuur','culture'],['elokuv','cinema'],['leffa','cinema'],['kino','cinema'],['piknik','picnic'],['eväs','picnic'],['nuotio','picnic'],['grilli','picnic'],['laavu','laavu'],['kota','laavu'],['tanssi','dance'],['lava','dance'],['sauna','sauna'],['löyly','sauna'],['avanto','sauna'],['kylpyl','spa'],['vesipuist','spa'],['kartano','manor'],['linna','manor'],['majak','lighthouse'],['kansallispuist','nature'],['luonto','nature'],['suojelu','nature'],['retkeil','nature'],['viini','winery'],['panimo','winery'],['olut','winery'],['hotel','hotel'],['yöpy','hotel'],['majoit','hotel'],['minigolf','fun'],['keila','fun'],['nähtäv','attraction']];
+/* Kipinän omat varapaikat: näytetään vain, jos haku ei muuten löydä niitä */
+const SEED=[
+  {id:'tanelin-avantosauna',name:'Tanelinlammen avantosauna',lat:62.7953,lon:22.9119,tags:{leisure:'sauna'},cats:['sauna'],words:['avanto','avantosauna','sauna','löyly','tanelin','talviuinti'],dup:/sauna|avanto/i,hours:'syys–huhtikuu ma–la 15–22 (Lakeuden avantouimarit ry, Visit Seinäjoki)'}
+];
+function addSeeds(js,ctx){
+  if(!ctx) return js;
+  const cs=ctx.cats||[],ws=(ctx.words||[]).filter(w=>w.length>=4),els=(js.elements||[]).slice();
+  for(const sd of SEED){
+    const hit=sd.cats.some(c=>cs.includes(c))||ws.some(w=>sd.words.some(k=>w.startsWith(k)||k.startsWith(w)));
+    if(!hit) continue;
+    const dup=els.some(e=>{const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);return la!=null&&hav(la,lo,sd.lat,sd.lon)<0.4&&sd.dup.test((e.tags||{}).name||'');});
+    if(!dup) els.push({type:'seed',id:sd.id,lat:sd.lat,lon:sd.lon,tags:Object.assign({name:sd.name,_hours:sd.hours},sd.tags)});
+  }
+  return {elements:els};
+}
 const OVER=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.osm.jp/api/interpreter'];
 const GT={cafe:'kahvila',rest:'ravintola',bar:'baari',ice:'jäätelöbaari',park:'puisto',beach:'uimaranta',view:'näköalapaikka',bird:'lintutorni',museum:'museo',culture:'teatteri',cinema:'elokuvateatteri',picnic:'nuotiopaikka',laavu:'laavu',dance:'tanssilava',sauna:'yleinen sauna',spa:'kylpylä',manor:'kartano',lighthouse:'majakka',nature:'kansallispuisto',winery:'viinitila',hotel:'hotelli',fun:'minigolf',attraction:'nähtävyys'};
 const ZOOM={walk:14,bike:13,ebike:11,car:9};
@@ -1039,7 +1054,7 @@ function toPlaces(js,loose){
 }
 function popHTML(p){
   const w=p.t.website||p.t['contact:website']||'';
-  return `<b>${esc(p.name)}</b><br>${esc(p.lab)} · ${fmtKm(p.d)}${p.t.opening_hours?`<br>Aukiolo (OSM): ${esc(p.t.opening_hours)}`:''}<br>${/^https?:\/\//i.test(w)?`<a href="${esc(w)}" target="_blank" rel="noopener">Kotisivu</a> · `:''}<a href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a>`;
+  return `<b>${esc(p.name)}</b><br>${esc(p.lab)} · ${fmtKm(p.d)}${p.t._hours?`<br>Aukiolo: ${esc(p.t._hours)}`:p.t.opening_hours?`<br>Aukiolo (OSM): ${esc(p.t.opening_hours)}`:''}<br>${/^https?:\/\//i.test(w)?`<a href="${esc(w)}" target="_blank" rel="noopener">Kotisivu</a> · `:''}<a href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a>`;
 }
 const rowHTML=(p,i,step)=>`<div class="krow"><div>${step?`<em>${esc(step)}</em>`:''}<b>${esc(p.name)}</b><span>${esc(p.lab)} · ${fmtKm(p.d)} linnuntietä · ${fmtT(p.d)}</span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a></div></div>`;
 function noHits(title){
@@ -1056,19 +1071,25 @@ function showPlaces(P,title,tip){
   $('klist').innerHTML=(tip?`<p class="ktip">${esc(tip)}</p>`:'')+lastP.map((p,i)=>rowHTML(p,i)).join('');
   map.fitBounds(L.latLngBounds(lastP.map(p=>[p.lat,p.lon]).concat([[start.lat,start.lon]])),{padding:[28,28],maxZoom:15});
 }
-async function runQ(fetcher,title,tip,loose,term,extra){
+async function runQ(fetcher,title,tip,loose,term,extra,seed){
   initMap();
   if(!map) return;
   resetResults();
   const my=++runId;
   kStatus(`Haetaan: ${title}…`);
   let js;
-  try{js=await fetcher();}catch(e){if(my===runId) netFail(title,term||title,e.errs);return;}
+  try{js=await fetcher();}
+  catch(e){
+    if(my!==runId) return;
+    const sj=addSeeds({elements:[]},seed);
+    if(!toPlaces(sj,loose).length){netFail(title,term||title,e.errs);return;}
+    js=sj;
+  }
   if(my!==runId) return;
-  showPlaces(toPlaces(js,loose),title,tip);
+  showPlaces(toPlaces(addSeeds(js,seed),loose),title,tip);
   if(extra&&lastP.length) $('klist').insertAdjacentHTML('beforeend',extra);
 }
-function runIdea(it){lastRun=()=>runIdea(it);runQ(()=>fetchPlaces(it.c),it.t.toLowerCase(),it.d,false,GT[it.c[0]],tuliFor(it.c));}
+function runIdea(it){lastRun=()=>runIdea(it);runQ(()=>fetchPlaces(it.c),it.t.toLowerCase(),it.d,false,GT[it.c[0]],tuliFor(it.c),{cats:it.c});}
 function reqSearch(raw){
   const q=raw.trim();if(!q) return;
   const ws=norm(q).split(/\s+/).filter(Boolean);
@@ -1080,13 +1101,13 @@ function reqSearch(raw){
       const a=await photonSearch(q).catch(()=>({elements:[]}));
       const b=await fetchPlaces(cats).catch(e=>{if(a.elements.length) return {elements:[]};throw e;});
       return {elements:a.elements.concat(b.elements)};
-    },`”${q}”`,'',true,q,tuliFor(cats));
+    },`”${q}”`,'',true,q,tuliFor(cats),{cats,words:ws});
     return;
   }
-  if(cats.length){runQ(()=>fetchPlaces(cats),`”${q}”`,'',false,q,tuliFor(cats));return;}
+  if(cats.length){runQ(()=>fetchPlaces(cats),`”${q}”`,'',false,q,tuliFor(cats),{cats,words:ws});return;}
   const nm=q.replace(/[.*+?^${}()|[\]\\"]/g,' ').replace(/\s+/g,' ').trim();
   if(!nm) return;
-  runQ(()=>fetchByName(q,nm),`”${q}”`,'',true,q);
+  runQ(()=>fetchByName(q,nm),`”${q}”`,'',true,q,'',{words:ws});
 }
 async function runPlan(){
   const P0=PLANS[tmode](),cats=P0.s.flatMap(x=>x[1]);
@@ -1099,6 +1120,7 @@ async function runPlan(){
   let js;
   try{js=await fetchPlaces(cats,true);}catch(e){if(my===runId) netFail(P0.t.toLowerCase(),GT[P0.s[0][1][0]],e.errs);return;}
   if(my!==runId) return;
+  js=addSeeds(js,{cats});
   const all=toPlaces(js),chosen=[],steps=[];
   let prev={lat:start.lat,lon:start.lon};
   P0.s.forEach(([lab,cs])=>{
