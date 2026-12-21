@@ -742,7 +742,7 @@ const CAT={
   picnic:{q:['["tourism"="picnic_site"]','["leisure"="firepit"]','["amenity"="bbq"]'],m:t=>t.tourism==='picnic_site'||t.leisure==='firepit'||t.amenity==='bbq'},
   laavu:{q:['["amenity"="shelter"]["shelter_type"="lean_to"]','["tourism"="wilderness_hut"]'],m:t=>(t.amenity==='shelter'&&t.shelter_type==='lean_to')||t.tourism==='wilderness_hut'},
   dance:{q:['["leisure"="dance"]'],m:t=>t.leisure==='dance'},
-  sauna:{q:['["leisure"="sauna"]','["amenity"="public_bath"]'],m:t=>t.leisure==='sauna'||t.amenity==='public_bath'},
+  sauna:{q:['["leisure"="sauna"]','["amenity"="public_bath"]'],m:t=>t.leisure==='sauna'||t.amenity==='sauna'||t.amenity==='public_bath'},
   spa:{q:['["leisure"="water_park"]','["amenity"="public_bath"]'],m:t=>t.leisure==='water_park'||t.amenity==='public_bath'},
   manor:{q:['["historic"="manor"]','["historic"="castle"]'],m:t=>t.historic==='manor'||t.historic==='castle'},
   lighthouse:{q:['["man_made"="lighthouse"]'],m:t=>t.man_made==='lighthouse'},
@@ -752,13 +752,13 @@ const CAT={
   fun:{q:['["leisure"="miniature_golf"]','["leisure"="bowling_alley"]'],m:t=>t.leisure==='miniature_golf'||t.leisure==='bowling_alley'},
   attraction:{q:['["tourism"="attraction"]'],m:t=>t.tourism==='attraction'}
 };
-const LBL={amenity:{cafe:'Kahvila',restaurant:'Ravintola',bar:'Baari',pub:'Pubi',ice_cream:'Jäätelöbaari',theatre:'Teatteri',arts_centre:'Kulttuuritalo',music_venue:'Konserttipaikka',cinema:'Elokuvateatteri',bbq:'Grillipaikka',public_bath:'Kylpylä tai sauna'},
+const LBL={amenity:{cafe:'Kahvila',restaurant:'Ravintola',bar:'Baari',pub:'Pubi',ice_cream:'Jäätelöbaari',theatre:'Teatteri',arts_centre:'Kulttuuritalo',music_venue:'Konserttipaikka',cinema:'Elokuvateatteri',bbq:'Grillipaikka',public_bath:'Kylpylä tai sauna',sauna:'Sauna'},
   tourism:{viewpoint:'Näköalapaikka',museum:'Museo',gallery:'Galleria',picnic_site:'Piknikpaikka',hotel:'Hotelli',attraction:'Nähtävyys',wilderness_hut:'Kota tai autiotupa'},
   leisure:{park:'Puisto',beach_resort:'Uimaranta',bathing_place:'Uimapaikka',bird_hide:'Lintutorni',firepit:'Nuotiopaikka',dance:'Tanssilava',sauna:'Sauna',water_park:'Kylpylä tai vesipuisto',miniature_golf:'Minigolf',bowling_alley:'Keilahalli',nature_reserve:'Luonnonsuojelualue'},
   natural:{beach:'Ranta'},man_made:{lighthouse:'Majakka'},historic:{manor:'Kartano',castle:'Linna'},boundary:{national_park:'Kansallispuisto'},craft:{winery:'Viinitila',brewery:'Panimo'}};
 function tagLabel(t){
   if(t.man_made==='tower'&&t['tower:type']==='observation') return 'Näkötorni';
-  if(t.amenity==='shelter') return t.shelter_type==='lean_to'?'Laavu':'';
+  if(t.amenity==='shelter') return (t.shelter_type==='lean_to'||/laavu/i.test(t.name||''))?'Laavu':'';
   for(const k in LBL){const v=t[k];if(v&&LBL[k][v]) return LBL[k][v];}
   return '';
 }
@@ -808,6 +808,8 @@ const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','re
 const OVER=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.osm.jp/api/interpreter'];
 const GT={cafe:'kahvila',rest:'ravintola',bar:'baari',ice:'jäätelöbaari',park:'puisto',beach:'uimaranta',view:'näköalapaikka',bird:'lintutorni',museum:'museo',culture:'teatteri',cinema:'elokuvateatteri',picnic:'nuotiopaikka',laavu:'laavu',dance:'tanssilava',sauna:'yleinen sauna',spa:'kylpylä',manor:'kartano',lighthouse:'majakka',nature:'kansallispuisto',winery:'viinitila',hotel:'hotelli',fun:'minigolf',attraction:'nähtävyys'};
 const ZOOM={walk:14,bike:13,ebike:11,car:9};
+const NQ={cafe:['[Cafe]'],rest:['[Restaurant]'],bar:['[Bar]','[Pub]'],ice:['[Ice Cream]'],park:['[Park]'],beach:['[Beach]','uimaranta','[Beach Resort]'],view:['[Viewpoint]','näkötorni'],bird:['lintutorni'],museum:['[Museum]'],culture:['[Theatre]','[Arts Centre]'],cinema:['[Cinema]'],picnic:['[Picnic Site]','[Barbecue]'],laavu:['laavu','[Shelter]'],dance:['tanssilava','lava'],sauna:['[Sauna]','sauna'],spa:['[Water Park]','kylpylä'],manor:['[Manor]','[Castle]'],lighthouse:['[Lighthouse]'],nature:['[National Park]','[Nature Reserve]'],winery:['[Winery]','[Brewery]'],hotel:['[Hotel]'],fun:['[Miniature Golf]'],attraction:['[Attraction]']};
+const NLAB={bird:'Lintutorni',laavu:'Laavu',dance:'Tanssilava',sauna:'Sauna',spa:'Kylpylä',beach:'Uimaranta',view:'Näkötorni'};
 const gmURL=term=>`https://www.google.com/maps/search/${encodeURIComponent(term)}/@${start.lat.toFixed(5)},${start.lon.toFixed(5)},${ZOOM[tmode]}z`;
 const NOTE_OFF='Karttapohja ei lataudu tässä näkymässä, esimerkiksi Clauden esikatselussa. Kun sovellus on julkaistu GitHub Pagesissa, kartta ja paikkahaut toimivat.';
 const inPreview=!/github\.io$/.test(location.hostname);
@@ -878,9 +880,65 @@ async function overpass(q){
   }
   const e=new Error('overpass');e.errs=errs;throw e;
 }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let lastNom=0;
+function vbox(){const R=TM[tmode].km,dl=R/111,dn=R/(111*Math.cos(start.lat*Math.PI/180));return [start.lon-dn,start.lat+dl,start.lon+dn,start.lat-dl].map(v=>v.toFixed(5)).join(',');}
+async function nomFetch(params){
+  const w=lastNom+1100-Date.now();if(w>0) await sleep(w);
+  lastNom=Date.now();
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams(params),{signal:ac.signal});clearTimeout(to);if(!r.ok) throw new Error(String(r.status));return await r.json();}
+  catch(e){clearTimeout(to);throw new Error(e.name==='AbortError'?'aikakatkaisu':(/^\d+$/.test(e.message)?e.message:'ei yhteyttä'));}
+}
+async function nominatim(items,bounded){
+  const out=[],seen=new Set(),errs=[];
+  for(const it of items){
+    const prm={q:it.q,format:'jsonv2',limit:'40',viewbox:vbox(),bounded:bounded?'1':'0',extratags:'1','accept-language':'fi'};
+    const key='nm|'+JSON.stringify(prm);
+    let arr=cacheGet(key);
+    if(!arr){try{arr=await nomFetch(prm);cachePut(key,arr);}catch(e){errs.push('nominatim '+e.message);continue;}}
+    for(const x of arr||[]){
+      const id=x.osm_type+x.osm_id;if(seen.has(id)) continue;
+      const t=Object.assign({},x.extratags||{},{[x.category]:x.type});
+      if(x.name) t.name=x.name;
+      if(it.lab) t._lab=it.lab;
+      if(!it.test(t)) continue;
+      seen.add(id);out.push({type:x.osm_type,id:x.osm_id,lat:+x.lat,lon:+x.lon,tags:t});
+    }
+  }
+  if(!out.length&&errs.length===items.length){const e=new Error('nom');e.errs=errs;throw e;}
+  return {elements:out,_errs:errs};
+}
+function catItems(cats,few){
+  return [...new Set(cats)].flatMap(c=>NQ[c].slice(0,few?1:3).map(q=>{
+    const word=q.startsWith('[')?'':q.toLowerCase();
+    return {q,lab:word?NLAB[c]:'',test:t=>CAT[c].m(t)||(!!word&&(t.name||'').toLowerCase().includes(word))};
+  }));
+}
+async function fetchPlaces(cats,few){
+  const order=tmode==='car'?['op','nm']:['nm','op'];
+  let errs=[],empty=null;
+  for(const src of order){
+    try{
+      if(src==='op') return await overpass(catQ(cats));
+      const j=await nominatim(catItems(cats,few),true);
+      errs=errs.concat(j._errs);
+      if(j.elements.length) return j;
+      if(!j._errs.length) empty=j;
+    }catch(e){errs=errs.concat(e.errs||[]);}
+  }
+  if(empty) return empty;
+  const e=new Error('all');e.errs=errs;throw e;
+}
+async function fetchByName(q,nm){
+  let okEmpty=false;
+  try{const j=await nominatim([{q,test:t=>!!t.name}],false);if(j.elements.length) return j;okEmpty=!j._errs.length;}catch(e){}
+  try{return await overpass(`[out:json][timeout:30];nwr["name"~"${nm}",i]${around()};out center 200;`);}
+  catch(e){if(okEmpty) return {elements:[]};throw e;}
+}
 function netFail(title,term,errs){
   kStatus('');
-  $('klist').innerHTML=`<div class="none"><h2>Haku ei onnistunut</h2><p>${inPreview?'Clauden esikatselu estää paikkahaut. Julkaistuna GitHub Pagesissa haku toimii.':'OpenStreetMapin ilmaiset hakupalvelimet ovat usein ruuhkaisia, eikä yksikään vastannut juuri nyt. Kokeile hetken päästä uudelleen tai avaa sama haku Google Mapsissa.'}</p><div class="acts"><button class="btn pri" type="button" data-kretry="1">Yritä uudelleen</button><a class="btn" href="${esc(gmURL(term))}" target="_blank" rel="noopener">Hae Google Mapsista: ${esc(term)}</a></div>${errs&&errs.length?`<p style="font-size:13px">Palvelimet: ${esc(errs.join(', '))}</p>`:''}</div>`;
+  $('klist').innerHTML=`<div class="none"><h2>Haku ei onnistunut</h2><p>${inPreview?'Clauden esikatselu estää paikkahaut. Julkaistuna GitHub Pagesissa haku toimii.':'OpenStreetMapin ilmaiset hakupalvelut ovat usein ruuhkaisia, eikä yksikään vastannut juuri nyt. Kokeile hetken päästä uudelleen tai avaa sama haku Google Mapsissa.'}</p><div class="acts"><button class="btn pri" type="button" data-kretry="1">Yritä uudelleen</button><a class="btn" href="${esc(gmURL(term))}" target="_blank" rel="noopener">Hae Google Mapsista: ${esc(term)}</a></div>${errs&&errs.length?`<p style="font-size:13px">Palvelimet: ${esc(errs.join(', '))}</p>`:''}</div>`;
 }
 const around=()=>`(around:${TM[tmode].km*1000},${start.lat.toFixed(5)},${start.lon.toFixed(5)})`;
 const catQ=cats=>`[out:json][timeout:30];(${[...new Set(cats)].flatMap(c=>CAT[c].q).map(f=>`nwr${f}${around()};`).join('')});out center 400;`;
@@ -889,7 +947,7 @@ function toPlaces(js,loose){
   return (js.elements||[]).map(e=>{
     const lat=e.lat??(e.center&&e.center.lat),lon=e.lon??(e.center&&e.center.lon),t=e.tags||{};
     if(lat==null||lon==null) return null;
-    let lab=tagLabel(t);
+    let lab=tagLabel(t)||t._lab||'';
     if(!lab&&loose&&(t.amenity||t.tourism||t.leisure||t.historic||t.shop||t.craft)) lab='Paikka';
     const key=e.type+e.id;
     if(!lab||seen.has(key)) return null;
@@ -916,25 +974,25 @@ function showPlaces(P,title,tip){
   $('klist').innerHTML=(tip?`<p class="ktip">${esc(tip)}</p>`:'')+lastP.map((p,i)=>rowHTML(p,i)).join('');
   map.fitBounds(L.latLngBounds(lastP.map(p=>[p.lat,p.lon]).concat([[start.lat,start.lon]])),{padding:[28,28],maxZoom:15});
 }
-async function runQ(q,title,tip,loose,term){
+async function runQ(fetcher,title,tip,loose,term){
   initMap();
   if(!map) return;
   resetResults();
   kStatus(`Haetaan: ${title}…`);
   let js;
-  try{js=await overpass(q);}catch(e){netFail(title,term||title,e.errs);return;}
+  try{js=await fetcher();}catch(e){netFail(title,term||title,e.errs);return;}
   showPlaces(toPlaces(js,loose),title,tip);
 }
-function runIdea(it){lastRun=()=>runIdea(it);runQ(catQ(it.c),it.t.toLowerCase(),it.d,false,GT[it.c[0]]);}
+function runIdea(it){lastRun=()=>runIdea(it);runQ(()=>fetchPlaces(it.c),it.t.toLowerCase(),it.d,false,GT[it.c[0]]);}
 function reqSearch(raw){
   const q=raw.trim();if(!q) return;
   const ws=norm(q).split(/\s+/).filter(Boolean);
   const cats=[...new Set(SYN.filter(([k])=>ws.some(w=>w.startsWith(k))).map(x=>x[1]))];
   lastRun=()=>reqSearch(raw);
-  if(cats.length){runQ(catQ(cats),`”${q}”`,'',false,q);return;}
+  if(cats.length){runQ(()=>fetchPlaces(cats),`”${q}”`,'',false,q);return;}
   const nm=q.replace(/[.*+?^${}()|[\]\\"]/g,' ').replace(/\s+/g,' ').trim();
   if(!nm) return;
-  runQ(`[out:json][timeout:30];nwr["name"~"${nm}",i]${around()};out center 200;`,`”${q}”`,'',true,q);
+  runQ(()=>fetchByName(q,nm),`”${q}”`,'',true,q);
 }
 async function runPlan(){
   const P0=PLANS[tmode](),cats=P0.s.flatMap(x=>x[1]);
@@ -944,7 +1002,7 @@ async function runPlan(){
   resetResults();
   kStatus(`Kootaan suunnitelmaa: ${P0.t.toLowerCase()}…`);
   let js;
-  try{js=await overpass(catQ(cats));}catch(e){netFail(P0.t.toLowerCase(),GT[P0.s[0][1][0]],e.errs);return;}
+  try{js=await fetchPlaces(P0.s.flatMap(x=>x[1].slice(0,2)),true);}catch(e){netFail(P0.t.toLowerCase(),GT[P0.s[0][1][0]],e.errs);return;}
   const all=toPlaces(js),chosen=[],steps=[];
   let prev={lat:start.lat,lon:start.lon};
   P0.s.forEach(([lab,cs])=>{
