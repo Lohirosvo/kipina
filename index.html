@@ -259,7 +259,7 @@ body[data-mode=l][data-g=n]{--acc:#ff98b0}
     <div>
       <div class="ihead"><h3>Ehdota</h3><button class="btn" type="button" id="surprise">Yllätä minut</button></div>
       <div id="wxbox"></div>
-      <div class="evbox" id="evbox"><b>Tapahtumat lähellä</b><div class="wxw"><button type="button" data-ev="tanaan">Tänään</button><button type="button" data-ev="huomenna">Huomenna</button><button type="button" data-ev="vkl">Viikonloppuna</button></div><p class="wxs">Konsertit, näyttelyt, tanssit ja muut menot lähtöpisteen ympäriltä. Lähde: <a href="https://www.epkalenteri.fi/" target="_blank" rel="noopener">EP-Kalenteri</a> (Etelä-Pohjanmaa).</p></div>
+      <div class="evbox" id="evbox"><b>Tapahtumat lähellä</b><div class="wxw"><button type="button" data-ev="tanaan">Tänään</button><button type="button" data-ev="huomenna">Huomenna</button><button type="button" data-ev="vkl">Viikonloppuna</button></div><p class="wxs">Konsertit, näyttelyt, tanssit ja muut menot lähtöpisteen ympäriltä. Lähteet: EP-Kalenteri, Keski-Suomi Events, Satakunta Events, Helsinki ja Espoo. Muualla linkki paikalliseen kalenteriin, jos sellainen löytyy.</p></div>
       <div class="ideas" id="ideas"></div>
     </div>
   </div>
@@ -404,7 +404,7 @@ footer p+p{margin-top:6px}
   <div class="wrap">
     <p>Kipinä · opas aikuisille. Sisältö on yleistä ohjeistusta, ei oikeudellista neuvontaa.</p>
     <p>Laki lyhyesti -kortin tiedot tarkistettu 21.12.2026: oikeusministeriö, Tilastokeskus, Yle ja tasa-arvolaki.</p>
-    <p>Kartta © OpenStreetMap-tekijät · Sää: Ilmatieteen laitos · Tapahtumat: EP-Kalenteri, Etelä-Pohjanmaan liitto.</p>
+    <p>Kartta © OpenStreetMap-tekijät · Sää: Ilmatieteen laitos · Tapahtumat: EP-Kalenteri (Etelä-Pohjanmaan liitto), Keski-Suomi Events, Satakunta Events, Helsingin ja Espoon Linked Events.</p>
     <p class="ver">Versio <span class="appver"></span><span class="swst"></span></p>
   </div>
 </footer>
@@ -476,7 +476,7 @@ dialog::backdrop{background:rgba(10,2,5,.72)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.21'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION='2026.12.21-2'; /* päivitä samalla sw.js:n VERSION */
 const CATS=[['perus','Perusteet'],['hetket','Hetket'],['paikat','Paikat'],['henk','Henkilöt ja asemat'],['juhlat','Juhlat ja merkkipäivät'],['bileet','Bileet'],['arki','Arki'],['sanat','Sanat ja aloitukset'],['viestit','Viestit ja sovellukset'],['pari','Oman kumppanin kanssa'],['ei','Kun vastaus on ei'],['laki','Laki lyhyesti']];
 const LCATS=[['lperus','Viettelyn perusta'],['lvaihe','Vaiheet'],['ltref','Treffit'],['lkos','Kosketus ja suudelma'],['lkutsu','Kutsu ja ovella'],['lpuhe','Sanat ja viestit'],['lpari','Oman kumppanin kanssa'],['ljuhla','Juhlat ja merkkipäivät'],['lei','Kun hän ei halua'],['laki','Laki lyhyesti']];
 const CN=Object.fromEntries(CATS.concat(LCATS));
@@ -1247,10 +1247,28 @@ function setBud(b){
   if(lastRun&&(lastP.length||$('klist').innerHTML)) lastRun();
 }
 
-/* Tapahtumat: EP-Kalenteri (Etelä-Pohjanmaan liitto), Linked Events -rajapinta.
-   Huom: EP-Kalenteri tallentaa koordinaatit järjestyksessä [leveys, pituus], joten myös aluerajaus (bbox) annetaan siinä järjestyksessä.
-   Jos järjestys joskus korjataan, haku kokeilee myös tavallista järjestystä. */
-const EP_API='https://epkalenteri.linkedevents.fi/v1/event/',EP_WEB='https://www.epkalenteri.fi/event/';
+/* Tapahtumat: avoimet Linked Events -tyyppiset rajapinnat (tarkistettu 21.12.2026).
+   - EP-Kalenteri (Etelä-Pohjanmaan liitto): koordinaatit järjestyksessä [leveys, pituus], joten aluerajaus annetaan samassa järjestyksessä.
+   - Keski-Suomi Events (CC BY 4.0): aluerajaus ei rajaa, joten suodatus tehdään sovelluksessa.
+   - Satakunta Events (Aluekalenteri API v2): GET ilman tunnistautumista.
+   - Helsinki ja Espoo (Linked Events, CC BY 4.0): ei voitu kokeilla etukäteen.
+   Jos rajausjärjestys tuottaa nollan osumaa, haku kokeilee myös toista järjestystä. */
+const EV_SRC=[
+  {id:'ep',n:'EP-Kalenteri',by:'Etelä-Pohjanmaan liitto',api:'https://epkalenteri.linkedevents.fi/v1/event/',web:'https://www.epkalenteri.fi/',url:id=>'https://www.epkalenteri.fi/event/'+id,c:[62.75,23.05],r:95,bb:'latlon',pages:5},
+  {id:'ks',n:'Keski-Suomi Events',by:'CC BY 4.0',api:'https://keskisuomievents.fi/api/v1/event/',web:'https://kalenteri.jyvaskyla.fi/',url:id=>'https://kalenteri.jyvaskyla.fi/fi/tapahtuma/'+id,c:[62.45,25.4],r:105,bb:'lonlat',pages:4},
+  {id:'sk',n:'Satakunta Events',by:'Satakunnan kunnat',api:'https://satakuntaevents.fi/api/v2/event/',web:'https://satakuntaevents.fi/',url:null,c:[61.55,22.2],r:75,bb:'lonlat',pages:5},
+  {id:'hki',n:'Helsingin kaupunki',by:'Linked Events, CC BY 4.0',api:'https://api.hel.fi/linkedevents/v1/event/',web:'https://tapahtumat.hel.fi/',url:null,c:[60.19,24.95],r:25,bb:'lonlat',pages:3},
+  {id:'espoo',n:'Espoon kaupunki',by:'Linked Events, CC BY 4.0',api:'https://api.espoo.fi/events/v1/event/',web:null,url:null,c:[60.205,24.655],r:20,bb:'lonlat',pages:3}
+];
+/* Alueet, joilla ei ole avointa rajapintaa: linkki paikalliseen kalenteriin (osoitteet tarkistettu 21.12.2026) */
+const EV_LINKS=[
+  {n:'Pohjanmaan tapahtumakalenteri',url:'https://events.osterbotten.fi/fi/tapahtumat/',pts:[[63.096,21.616],[63.12,21.72],[62.94,21.55],[63.67,22.70],[63.84,23.13],[63.52,22.53],[62.47,21.34],[62.27,21.38],[62.98,22.01],[62.09,21.37]]},
+  {n:'Tampereen tapahtumakalenteri',url:'https://tapahtumat.tampere.fi/',pts:[[61.498,23.761]]},
+  {n:'Kuopion tapahtumakalenterit',url:'https://kuopio.fi/en/leisure-and-well-being/events/the-event-calendars-of-kuopio',pts:[[62.893,27.678]]},
+  {n:'Oulun tapahtumat',url:'https://www.ouka.fi/en/events',pts:[[65.012,25.465]]},
+  {n:'Ahvenanmaan tapahtumat',url:'https://www.visitaland.com/en/events',pts:[[60.097,19.935],[60.2,20.1]]},
+  {n:'Porin tapahtumakalenteri',url:'https://tapahtumat.pori.fi/',pts:[[61.485,21.797]]}
+];
 const KIDS=/lasten|lapsi|lapset|vauva|taapero|satutun|satuhet|muskari|perhe|koululai|nuorten|nuoriso|esikoulu|päiväkoti|leikki|kerho/i;
 const HEL='Europe/Helsinki';
 const evMem=new Map();
@@ -1278,32 +1296,43 @@ function epPos(loc){
   if(b>=59&&b<=71&&a>=18&&a<=33) return {lat:b,lon:a};
   return null;
 }
-async function epGet(url){
+const evSources=()=>EV_SRC.filter(s=>hav(start.lat,start.lon,s.c[0],s.c[1])<=s.r+TM[tmode].km);
+const evLinks=()=>EV_LINKS.filter(l=>l.pts.some(p=>hav(start.lat,start.lon,p[0],p[1])<=Math.max(30,TM[tmode].km+15)));
+async function evGet(src,url){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
   try{
     const r=await fetch(url,{signal:ac.signal});
-    if(!r.ok){const e=new Error('epkalenteri '+r.status);e.errs=[e.message];throw e;}
+    if(!r.ok){const e=new Error(src.n+' '+r.status);e.errs=[e.message];throw e;}
     return await r.json();
   }catch(e){
-    if(!e.errs) e.errs=['epkalenteri '+(e.name==='AbortError'?'aikakatkaisu':'ei yhteyttä (verkko tai selaimen esto)')];
+    if(!e.errs) e.errs=[src.n+' '+(e.name==='AbortError'?'aikakatkaisu':'ei yhteyttä (verkko tai selaimen esto)')];
     throw e;
   }finally{clearTimeout(to);}
 }
-async function epEvents(rg){
+async function srcEvents(src,rg){
   const R=TM[tmode].km,dl=R/111,dn=R/(111*Math.cos(start.lat*Math.PI/180));
   const la1=(start.lat-dl).toFixed(4),la2=(start.lat+dl).toFixed(4),lo1=(start.lon-dn).toFixed(4),lo2=(start.lon+dn).toFixed(4);
-  const key=[rg.s,rg.e,la1,lo1,la2,lo2].join('|'),hit=evMem.get(key);
+  const key=[src.id,rg.s,rg.e,la1,lo1,la2,lo2].join('|'),hit=evMem.get(key);
   if(hit&&Date.now()-hit.t<15*6e4) return hit.d;
-  const base=`${EP_API}?include=location&page_size=100&start=${rg.s}&end=${rg.e}`;
-  const tries=[`${base}&bbox=${la1},${lo1},${la2},${lo2}`,`${base}&bbox=${lo1},${la1},${lo2},${la2}`];
+  const base=`${src.api}?include=location&page_size=100&start=${rg.s}&end=${rg.e}`;
+  const ll=`&bbox=${la1},${lo1},${la2},${lo2}`,lo=`&bbox=${lo1},${la1},${lo2},${la2}`;
+  const tries=src.bb==='latlon'?[base+ll,base+lo]:[base+lo,base+ll];
   let out=[];
   for(const u of tries){
     let url=u,pages=0;out=[];
-    while(url&&pages<5){const j=await epGet(url);out=out.concat(j.data||[]);url=j.meta&&j.meta.next?toHttps(j.meta.next):null;pages++;}
+    while(url&&pages<src.pages){const j=await evGet(src,url);out=out.concat(j.data||[]);url=j.meta&&j.meta.next?toHttps(j.meta.next):null;pages++;}
     if(out.length) break;
   }
+  out.forEach(e=>{if(e) e._src=src.id;});
   evMem.set(key,{t:Date.now(),d:out});
   return out;
+}
+async function allEvents(rg){
+  const S=evSources();
+  const res=await Promise.allSettled(S.map(s=>srcEvents(s,rg)));
+  const ok=[],failed=[],errs=[];let raw=[];
+  res.forEach((r,i)=>{if(r.status==='fulfilled'){ok.push(S[i]);raw=raw.concat(r.value);}else{failed.push(S[i]);errs.push(...(r.reason&&r.reason.errs||[S[i].n+' virhe']));}});
+  return {S,ok,failed,errs,raw};
 }
 function fmtWhen(st,et,rg,hasT){
   const tm=d=>d.toLocaleTimeString('fi-FI',{timeZone:HEL,hour:'numeric',minute:'2-digit'}).replace(':','.');
@@ -1320,55 +1349,80 @@ function toEvents(arr,rg){
   return arr.map(ev=>{
     if(!ev||ev.deleted||/cancel/i.test(ev.event_status||'')) return null;
     const pos=epPos(ev.location);if(!pos) return null;
-    if(!ev.id||seen.has(ev.id)) return null;seen.add(ev.id);
     const loc=ev.location||{},name=tx(ev.name)||'Tapahtuma',place=tx(loc.name),town=tx(loc.address_locality);
     const st=ev.start_time?new Date(ev.start_time):null,et=ev.end_time?new Date(ev.end_time):null;
+    const k=[norm(name).replace(/\s+/g,' ').trim(),pos.lat.toFixed(3),pos.lon.toFixed(3),st?ymd(st):''].join('|');
+    if(!ev.id||seen.has(ev._src+ev.id)||seen.has(k)) return null;seen.add(ev._src+ev.id);seen.add(k);
     const offers=ev.offers||[],ptxt=offers.map(o=>tx(o&&o.price)).filter(Boolean).join(' / ');
     const free=offers.some(o=>o&&o.is_free===true);
     const tick=offers.map(o=>tx(o&&o.info_url)).find(u=>/^https?:\/\//i.test(u))||'';
+    const info=[tx(ev.info_url)].find(u=>/^https?:\/\//i.test(u||''))||'';
     const long=!!(st&&et&&et-st>14*36e5);
     const kids=KIDS.test(name)||(ev.audience_max_age!=null&&+ev.audience_max_age<=15);
-    return {ev:1,id:String(ev.id),lat:pos.lat,lon:pos.lon,name,place,town,st,et,long,free,ptxt,tick,kids,
+    return {ev:1,src:ev._src,id:String(ev.id),lat:pos.lat,lon:pos.lon,name,place,town,st,et,long,free,ptxt,tick,info,kids,
       p:evP(offers,ptxt),when:fmtWhen(st,et,rg,ev.has_start_time!==false),t:{},lab:'Tapahtuma',
       d:hav(start.lat,start.lon,pos.lat,pos.lon),moved:/reschedul|postpon/i.test(ev.event_status||'')};
   }).filter(e=>e&&e.d<=km).sort((a,b)=>(a.long-b.long)||(a.long?a.d-b.d:(a.st-b.st)||(a.d-b.d)));
 }
 const evPrice=e=>e.free?'Maksuton':e.ptxt?e.ptxt:'Hinta: katso lisätiedot';
-const evURL=e=>/^[\w:.-]+$/.test(e.id)?EP_WEB+e.id:'https://www.epkalenteri.fi/';
+function evURL(e){
+  const s=EV_SRC.find(x=>x.id===e.src);
+  if(s&&s.url&&/^[\w:.-]+$/.test(e.id)) return s.url(e.id);
+  if(e.info) return e.info;
+  if(e.tick) return e.tick;
+  return 'https://www.google.com/search?q='+encodeURIComponent(e.name+' '+(e.town||e.place||''));
+}
 function evPop(e){
-  return `<b>${esc(e.name)}</b><br>${esc(e.when)}${e.moved?' (aika muuttunut)':''}<br>${esc(e.place)}${e.town&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)}<br>${esc(evPrice(e))}<br><a href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a>${e.tick?` · <a href="${esc(e.tick)}" target="_blank" rel="noopener">Liput</a>`:''} · <a href="${esc(dirURL([e]))}" target="_blank" rel="noopener">Reitti</a>`;
+  return `<b>${esc(e.name)}</b><br>${esc(e.when)}${e.moved?' (aika muuttunut)':''}<br>${esc(e.place)}${e.town&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)}<br>${esc(evPrice(e))}<br><a href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a>${e.tick&&e.tick!==evURL(e)?` · <a href="${esc(e.tick)}" target="_blank" rel="noopener">Liput</a>`:''} · <a href="${esc(dirURL([e]))}" target="_blank" rel="noopener">Reitti</a>`;
 }
 const evRow=(e,i)=>`<div class="krow"><div><em>${esc(e.when)}${e.moved?' · aika muuttunut':''}</em><b>${esc(e.name)}</b><span>${esc(e.place||e.town)}${e.town&&e.place&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)} · <span class="pt" style="display:inline">${esc(evPrice(e))}</span></span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a></div></div>`;
-const EP_SRC='<p class="ksmall">Tapahtumat: <a href="https://www.epkalenteri.fi/" target="_blank" rel="noopener">EP-Kalenteri</a> (Etelä-Pohjanmaan liitto). Tarkista aika ja liput tapahtuman omalta sivulta. Mukana ovat tapahtumat, joilla on karttapiste.</p>';
+function evSrcNote(ok){
+  if(!ok.length) return '';
+  return `<p class="ksmall">Tapahtumat: ${ok.map(s=>`<a href="${esc(s.web||'#')}" target="_blank" rel="noopener">${esc(s.n)}</a> (${esc(s.by)})`).join(', ')}. Tarkista aika ja liput tapahtuman omalta sivulta. Mukana ovat tapahtumat, joilla on karttapiste.</p>`;
+}
+function evLinkBtns(extra){
+  const L0=evLinks().map(l=>({n:l.n,url:l.url})).concat(extra||[]),seen=new Set();
+  const L1=L0.filter(l=>l.url&&!seen.has(l.url)&&seen.add(l.url));
+  if(!L1.length) return '';
+  return `<p class="ksmall kmore">Muita tapahtumakalentereita tällä alueella:</p><p class="startrow">${L1.map(l=>`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.n)}</a>`).join('')}</p>`;
+}
+const EV_COVER='Avoimet tapahtumarajapinnat kattavat Etelä-Pohjanmaan, Keski-Suomen, Satakunnan, Helsingin ja Espoon.';
 async function runEvents(w){
   lastRun=()=>runEvents(w);
   initMap();
   if(!map) return;
   resetResults();
   const my=++runId,rg=evRange(w),T=TM[tmode];
-  kStatus(`Haetaan tapahtumia ${rg.lab}…`);
-  let raw;
-  try{raw=await epEvents(rg);}
-  catch(e){
-    if(my!==runId) return;
+  const nx=TORDER[TORDER.indexOf(tmode)+1];
+  const wide=nx?`<button class="btn" type="button" data-kwide="${nx}">Hae pidemmältä: ${TM[nx].n.toLowerCase()} ${TM[nx].km} km</button>`:'';
+  if(!evSources().length){
     kStatus('');
-    $('klist').innerHTML=`<div class="none"><h2>Tapahtumia ei saatu</h2><p>${inPreview?'Clauden esikatselu estää tapahtumahaun. Julkaistuna GitHub Pagesissa haku toimii.':'EP-Kalenterin palvelin ei vastannut, tai selain esti yhteyden. Kokeile hetken päästä uudelleen tai avaa kalenteri suoraan.'}</p><div class="acts"><button class="btn pri" type="button" data-kretry="1">Yritä uudelleen</button><a class="btn" href="https://www.epkalenteri.fi/" target="_blank" rel="noopener">Avaa EP-Kalenteri</a></div>${e.errs?`<p style="font-size:13px">Palvelin: ${esc(e.errs.join(', '))}</p>`:''}</div>`;
+    const lk=evLinkBtns();
+    $('klist').innerHTML=`<div class="none"><h2>Ei tapahtumarajapintaa tällä alueella</h2><p>${EV_COVER} ${lk?'Tälle alueelle on paikallinen tapahtumakalenteri:':'Tältä alueelta ei löytynyt avointa tapahtumakalenteria.'}</p>${wide?`<div class="acts">${wide}</div>`:''}</div>`+lk;
     return;
   }
+  kStatus(`Haetaan tapahtumia ${rg.lab}…`);
+  const R=await allEvents(rg);
   if(my!==runId) return;
-  const all=toEvents(raw,rg),nk=all.filter(e=>e.kids).length;
+  const failLinks=R.failed.filter(s=>s.web).map(s=>({n:'Avaa '+s.n,url:s.web}));
+  if(!R.ok.length){
+    kStatus('');
+    $('klist').innerHTML=`<div class="none"><h2>Tapahtumia ei saatu</h2><p>${inPreview?'Clauden esikatselu estää tapahtumahaun. Julkaistuna GitHub Pagesissa haku toimii.':'Tapahtumapalvelin ei vastannut, tai selain esti yhteyden. Kokeile hetken päästä uudelleen tai avaa kalenteri suoraan.'}</p><div class="acts"><button class="btn pri" type="button" data-kretry="1">Yritä uudelleen</button></div>${R.errs.length?`<p style="font-size:13px">Palvelimet: ${esc(R.errs.join(', '))}</p>`:''}</div>`+evLinkBtns(failLinks);
+    return;
+  }
+  const failNote=R.failed.length?`<p class="ksmall kmore">Ei vastannut: ${esc(R.failed.map(s=>s.n).join(', '))}.</p>`:'';
+  const all=toEvents(R.raw,rg),nk=all.filter(e=>e.kids).length;
   const vis=all.filter(e=>evKids||!e.kids),E=vis.filter(e=>budOk(e.p)),hid=vis.length-E.length;
   const kidBtn=nk?`<p class="ksmall kmore">${evKids?`Mukana ${nk} lasten ja perheiden tapahtumaa.`:`${nk} lasten ja perheiden tapahtumaa on piilotettu.`} <button class="btn" type="button" data-evkids="1">${evKids?'Piilota ne':'Näytä nekin'}</button></p>`:'';
   if(!E.length){
     kStatus('');
-    const nx=TORDER[TORDER.indexOf(tmode)+1];
-    $('klist').innerHTML=`<div class="none"><h2>Ei tapahtumia</h2><p>EP-Kalenterista ei löytynyt tapahtumia ${rg.lab} (${T.n.toLowerCase()} enintään ${T.km} km). Kalenteri kattaa Etelä-Pohjanmaan.</p><div class="acts">${nx?`<button class="btn" type="button" data-kwide="${nx}">Hae pidemmältä: ${TM[nx].n.toLowerCase()} ${TM[nx].km} km</button>`:''}<a class="btn" href="https://www.epkalenteri.fi/" target="_blank" rel="noopener">Avaa EP-Kalenteri</a></div></div>`+budHidden(hid)+kidBtn;
+    $('klist').innerHTML=`<div class="none"><h2>Ei tapahtumia</h2><p>Tapahtumia ei löytynyt ${rg.lab} (${T.n.toLowerCase()} enintään ${T.km} km). ${EV_COVER}</p>${wide?`<div class="acts">${wide}</div>`:''}</div>`+budHidden(hid)+kidBtn+failNote+evLinkBtns(evLinks().length?failLinks:failLinks.concat(R.ok.filter(s=>s.web).map(s=>({n:'Avaa '+s.n,url:s.web}))));
     return;
   }
   lastP=E.slice(0,40);marks=[];
   E.slice(0,150).forEach((e,i)=>{const mk=L.marker([e.lat,e.lon],{icon:pinIcon('ev')}).bindPopup(evPop(e)).addTo(layer);if(i<40) marks.push(mk);});
   kStatus(`${E.length} ${E.length===1?'tapahtuma':'tapahtumaa'} ${rg.lab}, ${T.n.toLowerCase()} enintään ${T.km} km`);
-  $('klist').innerHTML=lastP.map((e,i)=>evRow(e,i)).join('')+(E.length>lastP.length?`<p class="ksmall">Listassa ${lastP.length} ensimmäistä, kartalla kaikki.</p>`:'')+budHidden(hid)+kidBtn+EP_SRC;
+  $('klist').innerHTML=lastP.map((e,i)=>evRow(e,i)).join('')+(E.length>lastP.length?`<p class="ksmall">Listassa ${lastP.length} ensimmäistä, kartalla kaikki.</p>`:'')+budHidden(hid)+kidBtn+failNote+evSrcNote(R.ok)+evLinkBtns(failLinks);
   map.fitBounds(L.latLngBounds(lastP.map(e=>[e.lat,e.lon]).concat([[start.lat,start.lon]])),{padding:[28,28],maxZoom:15});
 }
 
