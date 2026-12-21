@@ -805,9 +805,12 @@ const PLANS={
   car:()=>({t:'Päiväretki',s:[['Maisema',['lighthouse','view','nature']],['Illallinen',['rest']],mode==='l'?['Yö',['hotel']]:['Iltakahvit',['cafe']]]})
 };
 const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','rest'],['syöm','rest'],['baari','bar'],['pubi','bar'],['jääte','ice'],['puist','park'],['ranta','beach'],['uima','beach'],['näköal','view'],['näkötorn','view'],['torni','view'],['lintu','bird'],['museo','museum'],['galler','museum'],['taide','museum'],['teatter','culture'],['konsert','culture'],['kulttuur','culture'],['elokuv','cinema'],['leffa','cinema'],['kino','cinema'],['piknik','picnic'],['eväs','picnic'],['nuotio','picnic'],['grilli','picnic'],['laavu','laavu'],['kota','laavu'],['tanssi','dance'],['lava','dance'],['sauna','sauna'],['löyly','sauna'],['kylpyl','spa'],['vesipuist','spa'],['kartano','manor'],['linna','manor'],['majak','lighthouse'],['kansallispuist','nature'],['luonto','nature'],['suojelu','nature'],['retkeil','nature'],['viini','winery'],['panimo','winery'],['olut','winery'],['hotel','hotel'],['yöpy','hotel'],['majoit','hotel'],['minigolf','fun'],['keila','fun'],['nähtäv','attraction']];
-const OVER=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const OVER=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.osm.jp/api/interpreter'];
+const GT={cafe:'kahvila',rest:'ravintola',bar:'baari',ice:'jäätelöbaari',park:'puisto',beach:'uimaranta',view:'näköalapaikka',bird:'lintutorni',museum:'museo',culture:'teatteri',cinema:'elokuvateatteri',picnic:'nuotiopaikka',laavu:'laavu',dance:'tanssilava',sauna:'yleinen sauna',spa:'kylpylä',manor:'kartano',lighthouse:'majakka',nature:'kansallispuisto',winery:'viinitila',hotel:'hotelli',fun:'minigolf',attraction:'nähtävyys'};
+const ZOOM={walk:14,bike:13,ebike:11,car:9};
+const gmURL=term=>`https://www.google.com/maps/search/${encodeURIComponent(term)}/@${start.lat.toFixed(5)},${start.lon.toFixed(5)},${ZOOM[tmode]}z`;
 const NOTE_OFF='Karttapohja ei lataudu tässä näkymässä, esimerkiksi Clauden esikatselussa. Kun sovellus on julkaistu GitHub Pagesissa, kartta ja paikkahaut toimivat.';
-const NOTE_NET='Paikkahaku ei onnistunut. Haku tarvitsee verkkoyhteyden, eikä se toimi Clauden esikatselussa. Julkaistuna GitHub Pagesissa haku toimii. Jos olet jo siellä, kokeile hetken päästä uudelleen.';
+const inPreview=!/github\.io$/.test(location.hostname);
 let tmode='walk',start={lat:62.7903,lon:22.8403,name:'Seinäjoki'},map=null,ring=null,startMk=null,layer=null,tileOk=0,tileErr=0,lastP=[],marks=[],lastRun=null,curIdeas=[];
 try{const sv=JSON.parse(localStorage.getItem('kipina-kartta')||'null');if(sv){if(sv.start&&isFinite(sv.start.lat)) start=sv.start;if(TM[sv.t]) tmode=sv.t;}}catch(e){}
 const saveK=()=>{try{localStorage.setItem('kipina-kartta',JSON.stringify({start,t:tmode}));}catch(e){}};
@@ -847,14 +850,37 @@ function drawStart(fit){
 function resetResults(){if(layer) layer.clearLayers();lastP=[];marks=[];$('klist').innerHTML='';kStatus('');}
 function setStart(lat,lon,name){start={lat:+lat,lon:+lon,name};saveK();resetResults();drawStart(true);}
 function setT(t){tmode=t;saveK();resetResults();renderIdeas();drawStart(true);}
+function qHash(q){let h=0;for(let i=0;i<q.length;i++) h=(h*31+q.charCodeAt(i))|0;return 'kq'+h;}
+function cacheGet(q){try{const c=JSON.parse(localStorage.getItem(qHash(q))||'null');if(c&&Date.now()-c.t<7*864e5) return c.j;}catch(e){}return null;}
+function cachePut(q,j){
+  try{
+    const keys=Object.keys(localStorage).filter(k=>/^kq-?\d+$/.test(k));
+    if(keys.length>=12) keys.map(k=>[k,(JSON.parse(localStorage.getItem(k))||{}).t||0]).sort((a,b)=>a[1]-b[1]).slice(0,keys.length-11).forEach(([k])=>localStorage.removeItem(k));
+    localStorage.setItem(qHash(q),JSON.stringify({t:Date.now(),j}));
+  }catch(e){}
+}
 async function overpass(q){
-  let last=new Error('ei yhteyttä');
+  const hit=cacheGet(q);
+  if(hit) return hit;
+  const errs=[];
   for(const u of OVER){
-    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),40000);
-    try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(to);if(r.ok) return await r.json();last=new Error('HTTP '+r.status);}
-    catch(e){clearTimeout(to);last=e;}
+    const host=new URL(u).hostname.replace(/^overpass\./,'');
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
+    try{
+      const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});
+      clearTimeout(to);
+      if(!r.ok){errs.push(`${host} ${r.status}`);continue;}
+      const j=await r.json();
+      if(j.remark&&/error/i.test(j.remark)&&!(j.elements||[]).length){errs.push(`${host} ruuhka`);continue;}
+      cachePut(q,j);
+      return j;
+    }catch(e){clearTimeout(to);errs.push(`${host} ${e.name==='AbortError'?'aikakatkaisu':'ei yhteyttä'}`);}
   }
-  throw last;
+  const e=new Error('overpass');e.errs=errs;throw e;
+}
+function netFail(title,term,errs){
+  kStatus('');
+  $('klist').innerHTML=`<div class="none"><h2>Haku ei onnistunut</h2><p>${inPreview?'Clauden esikatselu estää paikkahaut. Julkaistuna GitHub Pagesissa haku toimii.':'OpenStreetMapin ilmaiset hakupalvelimet ovat usein ruuhkaisia, eikä yksikään vastannut juuri nyt. Kokeile hetken päästä uudelleen tai avaa sama haku Google Mapsissa.'}</p><div class="acts"><button class="btn pri" type="button" data-kretry="1">Yritä uudelleen</button><a class="btn" href="${esc(gmURL(term))}" target="_blank" rel="noopener">Hae Google Mapsista: ${esc(term)}</a></div>${errs&&errs.length?`<p style="font-size:13px">Palvelimet: ${esc(errs.join(', '))}</p>`:''}</div>`;
 }
 const around=()=>`(around:${TM[tmode].km*1000},${start.lat.toFixed(5)},${start.lon.toFixed(5)})`;
 const catQ=cats=>`[out:json][timeout:30];(${[...new Set(cats)].flatMap(c=>CAT[c].q).map(f=>`nwr${f}${around()};`).join('')});out center 400;`;
@@ -890,26 +916,25 @@ function showPlaces(P,title,tip){
   $('klist').innerHTML=(tip?`<p class="ktip">${esc(tip)}</p>`:'')+lastP.map((p,i)=>rowHTML(p,i)).join('');
   map.fitBounds(L.latLngBounds(lastP.map(p=>[p.lat,p.lon]).concat([[start.lat,start.lon]])),{padding:[28,28],maxZoom:15});
 }
-async function runQ(q,title,tip,loose){
+async function runQ(q,title,tip,loose,term){
   initMap();
   if(!map) return;
   resetResults();
   kStatus(`Haetaan: ${title}…`);
   let js;
-  try{js=await overpass(q);}catch(e){kStatus('');kNote(NOTE_NET);return;}
-  if($('mapNote').textContent===NOTE_NET) kNote('');
+  try{js=await overpass(q);}catch(e){netFail(title,term||title,e.errs);return;}
   showPlaces(toPlaces(js,loose),title,tip);
 }
-function runIdea(it){lastRun=()=>runIdea(it);runQ(catQ(it.c),it.t.toLowerCase(),it.d);}
+function runIdea(it){lastRun=()=>runIdea(it);runQ(catQ(it.c),it.t.toLowerCase(),it.d,false,GT[it.c[0]]);}
 function reqSearch(raw){
   const q=raw.trim();if(!q) return;
   const ws=norm(q).split(/\s+/).filter(Boolean);
   const cats=[...new Set(SYN.filter(([k])=>ws.some(w=>w.startsWith(k))).map(x=>x[1]))];
   lastRun=()=>reqSearch(raw);
-  if(cats.length){runQ(catQ(cats),`”${q}”`,'');return;}
+  if(cats.length){runQ(catQ(cats),`”${q}”`,'',false,q);return;}
   const nm=q.replace(/[.*+?^${}()|[\]\\"]/g,' ').replace(/\s+/g,' ').trim();
   if(!nm) return;
-  runQ(`[out:json][timeout:30];nwr["name"~"${nm}",i]${around()};out center 200;`,`”${q}”`,'',true);
+  runQ(`[out:json][timeout:30];nwr["name"~"${nm}",i]${around()};out center 200;`,`”${q}”`,'',true,q);
 }
 async function runPlan(){
   const P0=PLANS[tmode](),cats=P0.s.flatMap(x=>x[1]);
@@ -919,7 +944,7 @@ async function runPlan(){
   resetResults();
   kStatus(`Kootaan suunnitelmaa: ${P0.t.toLowerCase()}…`);
   let js;
-  try{js=await overpass(catQ(cats));}catch(e){kStatus('');kNote(NOTE_NET);return;}
+  try{js=await overpass(catQ(cats));}catch(e){netFail(P0.t.toLowerCase(),GT[P0.s[0][1][0]],e.errs);return;}
   const all=toPlaces(js),chosen=[],steps=[];
   let prev={lat:start.lat,lon:start.lon};
   P0.s.forEach(([lab,cs])=>{
@@ -1004,7 +1029,7 @@ $('placeForm').addEventListener('submit',async e=>{
   kStatus('Haetaan paikkaa…');
   try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=fi&accept-language=fi&q=${encodeURIComponent(q)}`);const j=await r.json();
     if(j&&j[0]){setStart(j[0].lat,j[0].lon,String(j[0].display_name||q).split(',')[0]);$('placeQ').value='';}else kStatus('Paikkaa ei löytynyt. Kokeile toista nimeä tai napauta karttaa.');}
-  catch(err){kStatus('');kNote(NOTE_NET);}
+  catch(err){kStatus(inPreview?'Paikkahaku ei toimi Clauden esikatselussa.':'Paikan haku ei onnistunut juuri nyt. Napauta karttaa tai yritä hetken päästä.');}
 });
 $('reqForm').addEventListener('submit',e=>{e.preventDefault();$('reqQ').blur();reqSearch($('reqQ').value);});
 $('ideas').addEventListener('click',e=>{
@@ -1017,6 +1042,7 @@ $('klist').addEventListener('click',e=>{
   const s=e.target.closest('[data-show]');
   if(s){const i=+s.dataset.show,p=lastP[i];if(p&&map){showMap();map.setView([p.lat,p.lon],16);if(marks[i]) marks[i].openPopup();}return;}
   const w=e.target.closest('[data-kwide]');if(w){setT(w.dataset.kwide);if(lastRun) lastRun();return;}
+  if(e.target.closest('[data-kretry]')){if(lastRun) lastRun();return;}
   const g=e.target.closest('[data-kpg]');
   if(g){const T=TM[tmode];openPG(`Etsin treffipaikkaa: ${g.dataset.kpg}. Liikumme ${T.n.toLowerCase()}, enintään ${T.km} km lähtöpisteestä ${start.name}.`);$('pgPlace').value='treffit';build();}
 });
