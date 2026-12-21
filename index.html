@@ -761,7 +761,7 @@ const CAT={
   bar:{q:['["amenity"="bar"]','["amenity"="pub"]'],m:t=>t.amenity==='bar'||t.amenity==='pub'},
   ice:{q:['["amenity"="ice_cream"]'],m:t=>t.amenity==='ice_cream'},
   park:{q:['["leisure"="park"]'],m:t=>t.leisure==='park'},
-  beach:{q:['["leisure"="beach_resort"]','["leisure"="bathing_place"]','["natural"="beach"]'],m:t=>t.leisure==='beach_resort'||t.leisure==='bathing_place'||t.natural==='beach'},
+  beach:{q:['["leisure"="beach_resort"]','["leisure"="bathing_place"]','["leisure"="swimming_area"]','["natural"="beach"]'],m:t=>['beach_resort','bathing_place','swimming_area'].includes(t.leisure)||t.natural==='beach'},
   view:{q:['["tourism"="viewpoint"]','["man_made"="tower"]["tower:type"="observation"]'],m:t=>t.tourism==='viewpoint'||(t.man_made==='tower'&&t['tower:type']==='observation')},
   bird:{q:['["leisure"="bird_hide"]'],m:t=>t.leisure==='bird_hide'},
   museum:{q:['["tourism"="museum"]','["tourism"="gallery"]'],m:t=>t.tourism==='museum'||t.tourism==='gallery'},
@@ -782,7 +782,7 @@ const CAT={
 };
 const LBL={amenity:{cafe:'Kahvila',restaurant:'Ravintola',bar:'Baari',pub:'Pubi',ice_cream:'Jäätelöbaari',theatre:'Teatteri',arts_centre:'Kulttuuritalo',music_venue:'Konserttipaikka',cinema:'Elokuvateatteri',bbq:'Grillipaikka',public_bath:'Kylpylä tai sauna',sauna:'Sauna'},
   tourism:{viewpoint:'Näköalapaikka',museum:'Museo',gallery:'Galleria',picnic_site:'Piknikpaikka',hotel:'Hotelli',attraction:'Nähtävyys',wilderness_hut:'Kota tai autiotupa'},
-  leisure:{park:'Puisto',beach_resort:'Uimaranta',bathing_place:'Uimapaikka',bird_hide:'Lintutorni',firepit:'Nuotiopaikka',dance:'Tanssilava',sauna:'Sauna',water_park:'Kylpylä tai vesipuisto',miniature_golf:'Minigolf',bowling_alley:'Keilahalli',nature_reserve:'Luonnonsuojelualue'},
+  leisure:{park:'Puisto',beach_resort:'Uimaranta',bathing_place:'Uimapaikka',swimming_area:'Uimapaikka',bird_hide:'Lintutorni',firepit:'Nuotiopaikka',dance:'Tanssilava',sauna:'Sauna',water_park:'Kylpylä tai vesipuisto',miniature_golf:'Minigolf',bowling_alley:'Keilahalli',nature_reserve:'Luonnonsuojelualue'},
   natural:{beach:'Ranta'},man_made:{lighthouse:'Majakka'},historic:{manor:'Kartano',castle:'Linna'},boundary:{national_park:'Kansallispuisto'},craft:{winery:'Viinitila',brewery:'Panimo'}};
 function tagLabel(t){
   if(t.man_made==='tower'&&t['tower:type']==='observation') return 'Näkötorni';
@@ -837,7 +837,7 @@ const OVER=['https://overpass.private.coffee/api/interpreter','https://overpass-
 const GT={cafe:'kahvila',rest:'ravintola',bar:'baari',ice:'jäätelöbaari',park:'puisto',beach:'uimaranta',view:'näköalapaikka',bird:'lintutorni',museum:'museo',culture:'teatteri',cinema:'elokuvateatteri',picnic:'nuotiopaikka',laavu:'laavu',dance:'tanssilava',sauna:'yleinen sauna',spa:'kylpylä',manor:'kartano',lighthouse:'majakka',nature:'kansallispuisto',winery:'viinitila',hotel:'hotelli',fun:'minigolf',attraction:'nähtävyys'};
 const ZOOM={walk:14,bike:13,ebike:11,car:9};
 const NQ={cafe:['[Cafe]'],rest:['[Restaurant]'],bar:['[Bar]','[Pub]'],ice:['[Ice Cream]'],park:['[Park]'],beach:['uimaranta','[Beach]','[Beach Resort]'],view:['[Viewpoint]','näkötorni'],bird:['lintutorni'],museum:['[Museum]'],culture:['[Theatre]','[Arts Centre]'],cinema:['[Cinema]'],picnic:['[Picnic Site]','[Barbecue]'],laavu:['laavu','[Shelter]'],dance:['tanssilava','lava'],sauna:['[Sauna]','sauna'],spa:['[Water Park]','kylpylä'],manor:['[Manor]','[Castle]'],lighthouse:['[Lighthouse]'],nature:['[National Park]','[Nature Reserve]'],winery:['[Winery]','[Brewery]'],hotel:['[Hotel]'],fun:['[Miniature Golf]'],attraction:['[Attraction]']};
-const PT={cafe:['amenity:cafe'],rest:['amenity:restaurant'],bar:['amenity:bar','amenity:pub'],ice:['amenity:ice_cream'],park:['leisure:park'],beach:['leisure:bathing_place','leisure:beach_resort','natural:beach'],view:['tourism:viewpoint'],bird:['leisure:bird_hide'],museum:['tourism:museum','tourism:gallery'],culture:['amenity:theatre','amenity:arts_centre','amenity:music_venue'],cinema:['amenity:cinema'],picnic:['tourism:picnic_site','leisure:firepit','amenity:bbq'],laavu:['amenity:shelter','tourism:wilderness_hut'],dance:['leisure:dance'],sauna:['leisure:sauna','amenity:sauna','amenity:public_bath'],spa:['leisure:water_park','amenity:public_bath'],manor:['historic:manor','historic:castle'],lighthouse:['man_made:lighthouse'],nature:['boundary:national_park','leisure:nature_reserve'],winery:['craft:winery','craft:brewery'],hotel:['tourism:hotel'],fun:['leisure:miniature_golf','leisure:bowling_alley'],attraction:['tourism:attraction']};
+const PT={cafe:['amenity:cafe'],rest:['amenity:restaurant'],bar:['amenity:bar','amenity:pub'],ice:['amenity:ice_cream'],park:['leisure:park'],beach:['leisure:bathing_place','leisure:beach_resort','leisure:swimming_area','natural:beach'],view:['tourism:viewpoint'],bird:['leisure:bird_hide'],museum:['tourism:museum','tourism:gallery'],culture:['amenity:theatre','amenity:arts_centre','amenity:music_venue'],cinema:['amenity:cinema'],picnic:['tourism:picnic_site','leisure:firepit','amenity:bbq'],laavu:['amenity:shelter','tourism:wilderness_hut'],dance:['leisure:dance'],sauna:['leisure:sauna','amenity:sauna','amenity:public_bath'],spa:['leisure:water_park','amenity:public_bath'],manor:['historic:manor','historic:castle'],lighthouse:['man_made:lighthouse'],nature:['boundary:national_park','leisure:nature_reserve'],winery:['craft:winery','craft:brewery'],hotel:['tourism:hotel'],fun:['leisure:miniature_golf','leisure:bowling_alley'],attraction:['tourism:attraction']};
 const NLAB={bird:'Lintutorni',laavu:'Laavu',dance:'Tanssilava',sauna:'Sauna',spa:'Kylpylä',beach:'Uimaranta',view:'Näkötorni'};
 const gmURL=term=>`https://www.google.com/maps/search/${encodeURIComponent(term)}/@${start.lat.toFixed(5)},${start.lon.toFixed(5)},${ZOOM[tmode]}z`;
 const NOTE_OFF='Karttapohja ei lataudu tässä näkymässä, esimerkiksi Clauden esikatselussa. Kun sovellus on julkaistu GitHub Pagesissa, kartta ja paikkahaut toimivat.';
@@ -967,6 +967,26 @@ async function photon(cats){
   if(!out.length&&errs.length&&errs.length===tags.length){const e=new Error('ph');e.errs=errs;throw e;}
   return {elements:out,_errs:errs};
 }
+async function photonSearch(q){
+  const km=TM[tmode].km,dl=km/111,dn=km/(111*Math.cos(start.lat*Math.PI/180));
+  const prm={q,lat:start.lat.toFixed(5),lon:start.lon.toFixed(5),limit:'25',bbox:[start.lon-dn,start.lat-dl,start.lon+dn,start.lat+dl].map(v=>v.toFixed(5)).join(',')};
+  const key='ps|'+JSON.stringify(prm);
+  let fs=cacheGet(key);
+  if(!fs){
+    const w=lastPh+350-Date.now();if(w>0) await sleep(w);
+    lastPh=Date.now();
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    try{const r=await fetch('https://photon.komoot.io/api/?'+new URLSearchParams(prm),{signal:ac.signal});clearTimeout(to);if(!r.ok) throw new Error('photon '+r.status);fs=(await r.json()).features||[];cachePut(key,fs);}
+    catch(e){clearTimeout(to);const er=new Error('ps');er.errs=[e.message.startsWith('photon')?e.message:'photon '+(e.name==='AbortError'?'aikakatkaisu':'ei yhteyttä')];throw er;}
+  }
+  const out=[],seen=new Set();
+  for(const f of fs){
+    const pr=f.properties||{},c=(f.geometry||{}).coordinates;if(!c||!pr.name) continue;
+    const id=(pr.osm_type||'')+pr.osm_id;if(seen.has(id)) continue;seen.add(id);
+    out.push({type:pr.osm_type,id:pr.osm_id,lat:+c[1],lon:+c[0],tags:{[pr.osm_key]:pr.osm_value,name:pr.name}});
+  }
+  return {elements:out};
+}
 function catItems(cats,few){
   return [...new Set(cats)].flatMap(c=>NQ[c].slice(0,few?1:3).map(q=>{
     const word=q.startsWith('[')?'':q.toLowerCase();
@@ -991,6 +1011,8 @@ async function fetchPlaces(cats,few){
 }
 async function fetchByName(q,nm){
   let okEmpty=false;const tok=runId;
+  try{const j=await photonSearch(q);if(j.elements.length) return j;}catch(e){}
+  if(tok!==runId) return {elements:[]};
   try{const j=await nominatim([{q,test:t=>!!t.name}],false);if(j.elements.length) return j;okEmpty=!j._errs.length;}catch(e){}
   if(tok!==runId) return {elements:[]};
   try{return await overpass(`[out:json][timeout:30];nwr["name"~"${nm}",i]${around()};out center 200;`);}
@@ -1052,6 +1074,15 @@ function reqSearch(raw){
   const ws=norm(q).split(/\s+/).filter(Boolean);
   const cats=[...new Set(SYN.filter(([k])=>ws.some(w=>w.startsWith(k))).map(x=>x[1]))];
   lastRun=()=>reqSearch(raw);
+  const rest=ws.filter(w=>w.length>2&&!SYN.some(([k])=>w.startsWith(k)));
+  if(cats.length&&rest.length){
+    runQ(async()=>{
+      const a=await photonSearch(q).catch(()=>({elements:[]}));
+      const b=await fetchPlaces(cats).catch(e=>{if(a.elements.length) return {elements:[]};throw e;});
+      return {elements:a.elements.concat(b.elements)};
+    },`”${q}”`,'',true,q,tuliFor(cats));
+    return;
+  }
   if(cats.length){runQ(()=>fetchPlaces(cats),`”${q}”`,'',false,q,tuliFor(cats));return;}
   const nm=q.replace(/[.*+?^${}()|[\]\\"]/g,' ').replace(/\s+/g,' ').trim();
   if(!nm) return;
