@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kipinä</title>
+<meta name="claude:search" content="Kipinä on suomenkielinen flirtti- ja viettelyopas aikuisille, jossa on osiot miehelle ja naiselle. Kipinä-taso käsittelee sopivia hetkiä, paikkoja ja juhlia, Liekki-taso viettelyä treffeistä makuuhuoneen ovelle. Treffikartta ehdottaa paikkoja kävely-, pyöräily- ja ajomatkan päästä. Mukana on liikennevalotutka, haku ja promptigeneraattori. Ilme on rauhallinen: viininpunainen pohja ja samppanjan sävyt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:dark;--bg:#240a13;--bg2:#2f0f19;--card:#3a1520;--field:#1a060d;--line:rgba(255,214,200,.15);--ink:#fdf1ea;--mute:#dcbcb1;--acc:#ecc79c;--on:#2a0c14;--g:#7ddca6;--y:#f5cf6a;--r:#ff8077}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+body[data-g=n]{--acc:#ffb0bb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.05;margin:0}
+p{margin:0}
+.band{padding-block:clamp(28px,5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin-inline:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+body[data-g=m] .n,body[data-g=n] .m,body[data-mode=k] .L,body[data-mode=l] .K{display:none!important}
+body[data-mode=l]{--bg:#1d060e;--bg2:#290a14;--card:#35101a;--field:#14040a;--acc:#ffa47f}
+body[data-mode=l][data-g=n]{--acc:#ff98b0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer;font-weight:600;font-size:15px}
+.btn.pri{background:var(--acc);color:var(--on);border-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#start{min-height:100svh;display:grid;place-items:center;text-align:center;padding:28px 16px 36px;background:radial-gradient(60% 42% at 50% 34%,#5c1d2c 0%,rgba(92,29,44,0) 72%),var(--bg)}
+#start svg{width:min(80vw,430px);height:auto;display:block;margin:0 auto}
+#start h1{font-size:clamp(46px,9vw,68px);margin-top:4px;color:#fff6ef}
+#start .lead{color:var(--mute);max-width:34ch;margin:10px auto 0;font-size:17px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:540px;margin:28px auto 0}
+.pick a{display:block;padding:20px 14px 18px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s}
+.pick a:hover{transform:translateY(-2px)}
+.pick b{display:block;font:600 clamp(24px,6.6vw,30px)/1.05 "Cormorant Garamond",Georgia,serif}
+.pick span{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.pick .pm b{color:#ecc79c}.pick .pm:hover{border-color:#ecc79c}
+.pick .pn b{color:#ffb0bb}.pick .pn:hover{border-color:#ffb0bb}
+#start small{display:block;margin-top:22px;color:var(--mute);font-size:13px}
+#spark{transform-box:fill-box;transform-origin:center;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
+</style>
+<section id="start">
+  <div>
+    <svg viewBox="0 0 400 310" role="img" aria-label="Kaksi samppanjalasia kilistää, välissä kipinä">
+      <defs>
+        <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".55" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></linearGradient>
+        <linearGradient id="gWine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6ae"/><stop offset="1" stop-color="#e3a35a"/></linearGradient>
+        <radialGradient id="gHalo"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gBok"><stop offset="0" stop-color="#ffb9a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffb9a0" stop-opacity="0"/></radialGradient>
+        <clipPath id="cBowl"><path d="M-26 0C-26 62-15 102 0 108C15 102 26 62 26 0Z"/></clipPath>
+        <g id="flute">
+          <rect x="-30" y="30" width="60" height="82" fill="url(#gWine)" clip-path="url(#cBowl)"/>
+          <ellipse cx="0" cy="30" rx="24" ry="3.2" fill="#fff3cf" opacity=".9"/>
+          <g fill="#fff8e2" opacity=".85"><circle cx="-6" cy="88" r="1.6"/><circle cx="4" cy="74" r="1.3"/><circle cx="-3" cy="58" r="1.8"/><circle cx="7" cy="46" r="1.2"/><circle cx="-9" cy="40" r="1.1"/><circle cx="2" cy="96" r="1.1"/></g>
+          <path d="M-26 0C-26 62-15 102 0 108C15 102 26 62 26 0Z" fill="url(#gGlass)" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
+          <path d="M-18 9C-18 50-12 82-4 96" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="26" ry="4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/>
+          <path d="M-2.6 107L-2.2 176H2.2L2.6 107Z" fill="#fff" fill-opacity=".45"/>
+          <ellipse cx="0" cy="179" rx="30" ry="6.5" fill="url(#gGlass)" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>
+        </g>
+      </defs>
+      <circle cx="70" cy="70" r="46" fill="url(#gBok)"/>
+      <circle cx="338" cy="58" r="34" fill="url(#gBok)"/>
+      <circle cx="320" cy="196" r="56" fill="url(#gBok)"/>
+      <circle cx="58" cy="214" r="30" fill="url(#gBok)"/>
+      <ellipse cx="200" cy="282" rx="150" ry="11" fill="#000" opacity=".28"/>
+      <circle cx="200" cy="88" r="70" fill="url(#gHalo)"/>
+      <use href="#flute" transform="translate(178 98) rotate(13)"/>
+      <use href="#flute" transform="translate(222 98) rotate(-13)"/>
+      <g fill="#fff2d6">
+        <path id="spark" d="M200 60L205 79L224 84L205 89L200 108L195 89L176 84L195 79Z"/>
+        <circle cx="236" cy="62" r="2.4" opacity=".8"/><circle cx="164" cy="58" r="1.8" opacity=".7"/><circle cx="228" cy="40" r="1.5" opacity=".6"/><circle cx="174" cy="36" r="2" opacity=".55"/><circle cx="214" cy="26" r="1.2" opacity=".5"/>
+      </g>
+    </svg>
+    <h1>Kipinä</h1>
+    <p class="lead">Opas flirttailuun, jossa on tilannetajua: milloin, missä ja kenen kanssa kevyt flirtti sopii.</p>
+    <nav class="pick" aria-label="Valitse osio">
+      <a class="pm" href="#mies"><b>Olen mies</b><span>Opas miehen näkökulmasta</span></a>
+      <a class="pn" href="#nainen"><b>Olen nainen</b><span>Opas naisen näkökulmasta</span></a>
+    </nav>
+    <small>Valinnan jälkeen voit vaihtaa Kipinän (flirtti) ja Liekin (viettely) välillä. Aikuisille.</small>
+  </div>
+</section>
+
+<div id="app" hidden>
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font:600 28px/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;min-height:44px}
+.brand svg{width:22px;height:22px}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px}
+.seg a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px;font-weight:600}
+.seg a[aria-current=page]{background:var(--acc);color:var(--on)}
+.search{position:relative;margin-top:10px}
+.search input{width:100%;height:50px;border-radius:16px;border:1px solid var(--line);background:var(--field);padding:0 48px;font-size:16px}
+.search input::placeholder{color:#a8867c}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search>svg{position:absolute;left:16px;top:15px;width:20px;height:20px;color:var(--mute);pointer-events:none}
+#clr{position:absolute;right:4px;top:3px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;border-radius:12px}
+</style>
+<header class="top band" style="padding-block:10px 12px">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#" aria-label="Alkuun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="currentColor" style="color:var(--acc)"/></svg>Kipinä</a>
+      <nav class="seg" aria-label="Osio"><a href="#mies" id="segM">Miehelle</a><a href="#nainen" id="segN">Naiselle</a></nav>
+    </div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Hae: pikkujoulut, työkaveri, lavatanssit…" aria-label="Hae oppaasta">
+      <button id="clr" type="button" aria-label="Tyhjennä haku" hidden>×</button>
+    </div>
+  </div>
+</header>
+
+<style>
+#results .wrap{display:grid;gap:18px}
+#rhead{font-size:15px;color:var(--mute)}
+.none{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;max-width:640px}
+.none h2{font-size:clamp(28px,5vw,38px)}
+.none p{color:var(--mute);margin-top:10px}
+.none .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.more{display:flex;flex-wrap:wrap;align-items:center;gap:12px;color:var(--mute);font-size:15px}
+</style>
+<section id="results" class="band" hidden aria-live="polite">
+  <div class="wrap">
+    <p id="rhead"></p>
+    <div id="rgrid" class="grid"></div>
+    <div id="none" class="none" hidden>
+      <h2>Ei osumia</h2>
+      <p>Oppaasta ei löytynyt mitään haulla ”<span id="noneq"></span>”. Avaanko promptigeneraattorin? Se kokoaa tilanteestasi valmiin kysymyksen, jonka voit liittää Claudeen.</p>
+      <div class="acts"><button class="btn pri" type="button" id="noneYes">Kyllä, avaa</button><button class="btn" type="button" id="noneAlt" hidden></button><button class="btn" type="button" id="noneNo">Ei kiitos</button></div>
+    </div>
+    <p id="rmore" class="more">Etkö löytänyt omaa tilannettasi? <button class="btn" type="button" data-pg>Avaa promptigeneraattori</button></p>
+  </div>
+</section>
+
+<main id="main">
+<style>
+.intro h1{font-size:clamp(34px,6vw,52px);max-width:16ch}
+body[data-mode=l] .intro{background:radial-gradient(60% 90% at 92% 0%,rgba(255,110,70,.22),rgba(255,110,70,0) 70%),var(--bg)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;max-width:440px;margin-bottom:24px}
+.modes a{display:flex;flex-direction:column;justify-content:center;min-height:58px;padding:8px 16px;border-radius:15px;text-decoration:none;color:var(--mute);font-size:13px}
+.modes a b{font:600 25px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.modes a[aria-current=page]{background:var(--acc);color:var(--on)}
+.modes a[aria-current=page] b{color:var(--on)}
+.intro .lead{color:var(--mute);font-size:17px;max-width:62ch;margin-top:12px}
+.intro .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:end}
+@media(min-width:900px){.intro .wrap{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}.next{flex-direction:column;align-items:stretch!important;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:18px}.next .chip{width:100%}}
+.next{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.next>span{flex-basis:100%;font-size:14px;color:var(--mute)}
+.chip{display:flex;flex-direction:column;align-items:flex-start;min-height:52px;padding:8px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+.chip b{font-weight:700;font-size:15px}
+.chip span{font-size:13px;color:var(--acc)}
+</style>
+<section class="intro band" style="padding-bottom:20px">
+  <div class="wrap">
+    <div>
+    <nav class="modes" aria-label="Taso"><a id="modeK" href="#mies"><b>Kipinä</b>Flirtti</a><a id="modeL" href="#mies-liekki"><b>Liekki</b>Viettely</a></nav>
+    <h1 class="m K">Tilannetaju on viehättävää</h1>
+    <h1 class="n K">Näytä kiinnostus, lue tilanne</h1>
+    <h1 class="m L">Viettely on kutsu, ei valloitus</h1>
+    <h1 class="n L">Sinun tahtisi, teidän tunnelmanne</h1>
+    <p class="lead m K">Opas miehelle: milloin, missä ja kenen kanssa kevyt flirtti sopii, ja milloin parempi valinta on pelkkä ystävällisyys. Tavoitteena on hyvä vire, joka jättää molemmille hyvän mielen.</p>
+    <p class="lead n K">Opas naiselle: kiinnostuksen näyttäminen, hänen signaaliensa lukeminen, selkeä ei ja turvallinen ilta. Tavoitteena on hyvä vire, joka jättää molemmille hyvän mielen.</p>
+    <p class="lead m L">Liekki jatkaa siitä, mihin flirtti jää: treffit, jännite, ensimmäinen kosketus ja suudelma, kotiin kutsuminen ja oman kumppanin viettely. Opas päättyy makuuhuoneen ovelle, ja jokaisen askeleen pohjana on molemminpuolinen halu.</p>
+    <p class="lead n L">Liekki jatkaa siitä, mihin flirtti jää: aloitteen tekeminen, jännite, ensimmäinen suudelma, turvallinen ilta ja oman kumppanin viettely. Opas päättyy makuuhuoneen ovelle, ja jokaisen askeleen pohjana on molemminpuolinen halu.</p>
+    </div>
+    <div class="next" id="next"></div>
+  </div>
+</section>
+
+<style>
+.tutka{background:var(--bg2)}
+.tutka .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:820px){.tutka .wrap{grid-template-columns:minmax(0,1fr)}}
+.tutka h2{font-size:clamp(32px,5vw,46px)}
+.tutka .sub{color:var(--mute);margin-top:8px}
+.res{margin-top:22px;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:22px}
+.lamp{display:flex;gap:12px;background:#14050a;border-radius:999px;padding:12px 14px;width:max-content}
+.lamp i{width:42px;height:42px;border-radius:50%;background:#3a1a21;transition:background .3s,box-shadow .3s}
+.lamp i.r.on{background:var(--r);box-shadow:0 0 26px var(--r)}
+.lamp i.y.on{background:var(--y);box-shadow:0 0 26px var(--y)}
+.lamp i.g.on{background:var(--g);box-shadow:0 0 26px var(--g)}
+#tT{font-size:clamp(36px,6vw,48px);margin-top:16px}
+#tX{margin-top:8px;font-size:16.5px}
+.res .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.res small{color:var(--mute);font-size:13px}
+.grp{margin-bottom:18px}
+.grp h3{font-size:24px;display:flex;align-items:center;gap:10px}
+.grp h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.grp.r{--c:var(--r)}.grp.y{--c:var(--y)}.grp.g{--c:var(--g)}
+.grp p{font-size:14px;color:var(--mute)}
+.q{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);min-height:52px;cursor:pointer}
+.q input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;border-radius:999px;background:#55222f;position:relative;cursor:pointer;margin:0;transition:background .2s}
+.q input::before{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fbe9e2;transition:transform .2s}
+.q input:checked{background:var(--c)}
+.q input:checked::before{transform:translateX(22px)}
+</style>
+<section class="tutka band" id="tutka">
+  <div class="wrap">
+    <div>
+      <h2 class="K">Tilannetutka</h2>
+      <h2 class="L">Liekkitutka</h2>
+      <p class="sub K">Sopiiko flirtti juuri nyt? Vastaa kysymyksiin, niin tutka näyttää värin.</p>
+      <p class="sub L">Onko hetki edetä? Vihreäkään valo ei ole lupa vaan kutsu kysyä.</p>
+      <div class="res" aria-live="polite">
+        <div class="lamp" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+        <h3 id="tT"></h3>
+        <p id="tX"></p>
+        <div class="row"><button class="btn" type="button" id="tReset">Tyhjennä vastaukset</button></div>
+        <p class="row K"><small>Valmiina esimerkki: juhlat, joissa hän hymyili takaisin. Vaihda vastaukset omaan tilanteeseesi.</small></p>
+        <p class="row L"><small>Valmiina esimerkki: hän hakee läheisyyttä ja on sanonut haluavansa jatkaa iltaa. Vaihda vastaukset omaan tilanteeseesi.</small></p>
+      </div>
+    </div>
+    <div id="qs"></div>
+  </div>
+</section>
+
+<style>
+.kartta .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,44px);align-items:start}
+@media(max-width:900px){.kartta .wrap{grid-template-columns:minmax(0,1fr)}}
+.kartta h2{font-size:clamp(32px,5vw,46px)}
+.kartta .sub{color:var(--mute);margin-top:8px}
+.tm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
+@media(max-width:560px){.tm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tm button{min-height:56px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 12px;text-align:left}
+.tm b{font-size:15px}.tm span{font-size:13px;color:var(--acc)}
+.tm button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:transparent}.tm button[aria-pressed=true] span{color:var(--on)}
+.mapbox{position:relative;isolation:isolate;margin-top:14px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#e8e0d8}
+#map{height:clamp(320px,58vh,560px)}
+.mapbox.big{position:fixed;inset:0;z-index:60;border-radius:0;margin:0;border:0}.mapbox.big #map{height:100%}
+#mapBig{position:absolute;top:10px;right:10px;z-index:1001;min-height:42px;padding:0 16px;border-radius:999px;border:0;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+#mapNote{position:absolute;left:10px;right:10px;bottom:10px;z-index:1001;background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14px}
+.startrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;font-size:15px;color:var(--mute)}
+.startrow b{color:var(--ink)}
+.startrow .btn{min-height:42px;font-size:14px;padding:0 14px}
+.kform{display:flex;gap:8px;margin-top:12px}
+.kform input{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--field);padding:0 14px;font-size:16px}
+.kform input::placeholder{color:#a8867c}
+#kstatus{margin-top:14px;font-size:15px;color:var(--acc)}
+.ktip{font:italic 500 19px/1.35 "Cormorant Garamond",Georgia,serif;color:var(--acc);margin:6px 0 4px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.krow b{display:block}.krow span{display:block;font-size:14px;color:var(--mute)}
+.krow em{font-style:normal;font-size:13px;font-weight:700;color:var(--acc)}
+.kacts{display:flex;gap:6px;flex:none}.kacts .btn{min-height:42px;padding:0 14px;font-size:14px}
+@media(max-width:520px){.krow{flex-direction:column;align-items:stretch}}
+.ihead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.ihead h3{font-size:30px}
+.ideas{display:grid;gap:10px}
+.idea{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.idea:hover{border-color:var(--acc)}
+.idea b{display:block;font:600 22px/1.1 "Cormorant Garamond",Georgia,serif}
+.idea span{display:block;font-size:14.5px;color:var(--mute);margin-top:4px}
+.idea.plan{background:var(--acc);color:var(--on);border-color:transparent}.idea.plan span{color:var(--on)}
+.pin i{display:block;width:100%;height:100%;border-radius:50%;background:#a3203c;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);box-sizing:border-box}
+.pin.st i{background:#fff;border:6px solid #a3203c}
+.pin.nu i{font:700 13px/22px Manrope,system-ui,sans-serif;color:#fff;text-align:center;font-style:normal}
+.leaflet-container{font:14px/1.45 Manrope,system-ui,sans-serif}
+</style>
+<section class="kartta band" id="kartta">
+  <div class="wrap">
+    <div>
+      <h2>Treffikartta</h2>
+      <p class="sub">Ehdotuksia ja omia hakuja sen mukaan, miten liikutte. Matka lasketaan linnuntietä lähtöpisteestä, ja ajoaika on arvio.</p>
+      <div class="tm" id="tm">
+        <button type="button" data-t="walk"><b>Kävellen</b><span>enintään 5 km</span></button>
+        <button type="button" data-t="bike"><b>Pyörällä</b><span>enintään 10 km</span></button>
+        <button type="button" data-t="ebike"><b>Sähköpyörällä</b><span>enintään 25 km</span></button>
+        <button type="button" data-t="car"><b>Autolla</b><span>enintään 125 km</span></button>
+      </div>
+      <div class="mapbox" id="mapbox">
+        <div id="map" aria-label="Kartta"></div>
+        <button type="button" id="mapBig">Suurenna</button>
+        <p id="mapNote" hidden></p>
+      </div>
+      <div class="startrow">Lähtöpiste: <b id="startName">Seinäjoki</b><button class="btn" type="button" id="geoBtn">Käytä sijaintiani</button><span>tai napauta karttaa</span></div>
+      <form class="kform" id="placeForm"><input id="placeQ" type="search" autocomplete="off" placeholder="Vaihda lähtöpiste: paikkakunta tai osoite" aria-label="Lähtöpisteen haku"><button class="btn" type="submit">Siirry</button></form>
+      <form class="kform" id="reqForm"><input id="reqQ" type="search" autocomplete="off" placeholder="Mitä etsit? Kahvila, uimaranta, tanssilava…" aria-label="Paikkahaku"><button class="btn pri" type="submit">Hae</button></form>
+      <p id="kstatus" aria-live="polite"></p>
+      <div id="klist"></div>
+    </div>
+    <div>
+      <div class="ihead"><h3>Ehdota</h3><button class="btn" type="button" id="surprise">Yllätä minut</button></div>
+      <div class="ideas" id="ideas"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.guide h2.t{font-size:clamp(32px,5vw,46px)}
+#nav{display:flex;gap:8px;padding:16px 0 4px;margin-bottom:8px}
+#nav button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;white-space:nowrap}
+#nav button:hover{border-color:var(--acc)}
+.cat{margin-top:clamp(28px,4vw,48px)}
+.cat>h2{font-size:clamp(28px,4.5vw,38px);margin-bottom:16px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.card header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card h3{font-size:27px}
+.card>p{margin-top:10px;font-size:16px}
+.pill{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.22);margin-top:3px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pill.g{--c:var(--g);color:var(--g)}.pill.y{--c:var(--y);color:var(--y)}.pill.r{--c:var(--r);color:var(--r)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px;margin-top:14px}
+.cols h4{margin:0 0 4px;font-size:13px;font-weight:700}
+.cols .ok h4{color:var(--g)}.cols .no h4{color:var(--r)}.cols .fa h4{color:var(--acc)}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin:5px 0;font-size:15.5px}
+.tip{margin-top:14px;font:italic 500 19px/1.35 "Cormorant Garamond",Georgia,serif;color:var(--acc)}
+.card.flash{animation:fl 1.8s ease}
+@keyframes fl{0%,40%{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+</style>
+<section class="guide band" style="padding-top:clamp(28px,4vw,48px)">
+  <div class="wrap">
+    <h2 class="t">Opas</h2>
+    <div id="nav" class="scroll" aria-label="Oppaan osiot"></div>
+    <div id="guide"></div>
+  </div>
+</section>
+
+<style>
+.cta{background:var(--bg2)}
+.cta .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
+.cta h2{font-size:clamp(30px,5vw,42px)}
+.cta p{color:var(--mute);margin-top:8px;max-width:56ch}
+footer{color:var(--mute);font-size:13px}
+footer p+p{margin-top:6px}
+</style>
+<section class="cta band">
+  <div class="wrap">
+    <div>
+      <h2>Oma tilanne mietityttää?</h2>
+      <p>Promptigeneraattori kokoaa tilanteestasi valmiin kysymyksen, jonka voit kopioida Claudeen tai muuhun tekoälyyn.</p>
+    </div>
+    <button class="btn pri" type="button" data-pg>Avaa promptigeneraattori</button>
+  </div>
+</section>
+<footer class="band" style="padding-block:24px 36px">
+  <div class="wrap">
+    <p>Kipinä · opas aikuisille. Sisältö on yleistä ohjeistusta, ei oikeudellista neuvontaa.</p>
+    <p>Laki lyhyesti -kortin tiedot tarkistettu 21.12.2026: oikeusministeriö, Tilastokeskus, Yle ja tasa-arvolaki.</p>
+  </div>
+</footer>
+</main>
+</div>
+
+<style>
+dialog{border:0;border-radius:24px;background:var(--bg2);color:var(--ink);width:min(700px,calc(100vw - 20px));max-height:calc(100svh - 20px);padding:0}
+dialog::backdrop{background:rgba(10,2,5,.72)}
+.pgh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 6px}
+.pgh h2{font-size:clamp(25px,7vw,32px)}
+.pgh button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:22px}
+.pgb{padding:6px 20px 20px}
+.pgb>p{color:var(--mute);font-size:15px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}}
+.fg label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.fg .w{grid-column:1/-1}
+.fg select,.fg textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:10px 12px;font-size:16px;font-weight:400;color:var(--ink)}
+.fg textarea{min-height:92px;resize:vertical}
+#pgOut{margin:16px 0 0;white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.55 Manrope,system-ui,sans-serif;max-height:260px;overflow:auto}
+.pga{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center;position:sticky;bottom:0;background:var(--bg2);padding:12px 0 4px}
+#pgMsg{font-size:14px;color:var(--acc)}
+</style>
+<dialog id="pg" aria-labelledby="pgTitle">
+  <div class="pgh"><h2 id="pgTitle">Promptigeneraattori</h2><button type="button" id="pgClose" aria-label="Sulje">×</button></div>
+  <div class="pgb">
+    <p>Valitse vaihtoehdot ja kuvaile tilanne. Valmis prompti päivittyy alle, ja voit kopioida sen Claudeen.</p>
+    <form id="pgForm" class="fg" autocomplete="off">
+      <label>Olen<select id="pgSex"><option>Mies</option><option>Nainen</option></select></label>
+      <label>Ikäni<select id="pgAge"><option value="">En kerro</option><option>18–25</option><option>26–35</option><option>36–50</option><option>51–65</option><option>yli 65</option></select></label>
+      <label>Tilanne tai paikka<select id="pgPlace"><option>arki, kuten kauppa, kahvila tai lenkki</option><option>työpaikka</option><option>juhlat tai merkkipäivä</option><option>bileet tai baari</option><option>harrastus tai kurssi</option><option>lavatanssit</option><option>deittisovellus tai viestit</option><option>kotona oman kumppanin kanssa</option><option>treffit</option><option>muu</option></select></label>
+      <label>Hän on minulle<select id="pgRel"><option>tuntematon</option><option>tuttu tai naapuri</option><option>työkaveri</option><option>ystävä</option><option>oma kumppani</option><option>muu</option></select></label>
+      <label>Tavoitteeni<select id="pgGoal"><optgroup label="Flirtti"><option>tutustua</option><option>kevyt flirtti</option><option>pyytää treffeille</option><option>selvittää, onko hän kiinnostunut</option><option>piristää parisuhdetta</option><option>torjua kohteliaasti</option></optgroup><optgroup label="Viettely"><option>edetä treffeistä läheisemmäksi</option><option>ensimmäinen suudelma</option><option>kutsua kotiin</option><option>vietellä omaa kumppania</option><option>puhua toiveista ja rajoista</option><option>hidastaa tai lopettaa ilta tyylikkäästi</option></optgroup></select></label>
+      <label>Tyyli<select id="pgStyle"><option>hauska</option><option>hienovarainen</option><option>suora</option><option>romanttinen</option></select></label>
+      <label class="w">Kuvaile tilanne omin sanoin<textarea id="pgText" placeholder="Esimerkiksi: tapasin hänet kuorossa, olemme jutelleet tauoilla pari kertaa…"></textarea></label>
+    </form>
+    <pre id="pgOut"></pre>
+    <div class="pga">
+      <button class="btn pri" type="button" id="pgCopy">Kopioi prompti</button>
+      <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Avaa Claude</a>
+      <span id="pgMsg" aria-live="polite"></span>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CATS=[['perus','Perusteet'],['hetket','Hetket'],['paikat','Paikat'],['henk','Henkilöt ja asemat'],['juhlat','Juhlat ja merkkipäivät'],['bileet','Bileet'],['arki','Arki'],['sanat','Sanat ja aloitukset'],['viestit','Viestit ja sovellukset'],['pari','Oman kumppanin kanssa'],['ei','Kun vastaus on ei'],['laki','Laki lyhyesti']];
+const LCATS=[['lperus','Viettelyn perusta'],['lvaihe','Vaiheet'],['ltref','Treffit'],['lkos','Kosketus ja suudelma'],['lkutsu','Kutsu ja ovella'],['lpuhe','Sanat ja viestit'],['lpari','Oman kumppanin kanssa'],['ljuhla','Juhlat ja merkkipäivät'],['lei','Kun hän ei halua'],['laki','Laki lyhyesti']];
+const CN=Object.fromEntries(CATS.concat(LCATS));
+const RL={g:'Sopii',y:'Harkiten',r:'Ei sovi'};
+
+/* g: m = mies, n = nainen, b = molemmat. r: g/y/r = liikennevalo */
+const CARDS=[
+/* PERUSTEET */
+{id:'p1',g:'b',c:'perus',t:'Mitä hyvä flirtti on',l:'Flirtti on kevyttä ja leikkisää kiinnostuksen näyttämistä niin, että toisella on koko ajan helppo tapa jatkaa tai lopettaa. Onnistunut flirtti jättää hyvän mielen silloinkin, kun siitä ei seuraa mitään.',ok:['Aito kiinnostus siihen, mitä hän sanoo','Huumori, joka nauraa tilanteelle eikä hänelle','Kehu, joka koskee valintaa tai tekoa'],no:['Kehon tai ulkonäön yksityiskohtien kommentointi','Sinnikkyys, kun vastaus on viileä','Valmiit iskurepliikit'],v:'Hyvä mittari: voisitko sanoa saman lauseen niin, että hänen ystävänsä kuulisi sen?',k:'perusteet hyvä flirtti'},
+{id:'p2',g:'b',c:'perus',t:'Tilannetaju kolmella kysymyksellä',l:'Kysy itseltäsi kolme asiaa ennen kuin avaat suusi. Jos yksikin vastaus on ei, pidä juttu tavallisena tai jätä se kokonaan.',okL:'Kysy itseltäsi',ok:['Voiko hän lähteä tilanteesta helposti?','Onko hänellä nyt aikaa ja rauhaa?','Vastaako hän samalla mitalla: katse, hymy, kysymys takaisin?'],no:['Tilanteet, joista hän ei pääse pois','Hetket, jolloin hän tekee työtään','Jatkaminen yksipuolisena'],v:'Kokeile omaa tilannettasi Tilannetutkalla.',k:'tilannetaju'},
+{id:'p3',g:'b',c:'perus',t:'Lue signaalit',l:'Kiinnostus näkyy useimmiten pienistä asioista, jotka toistuvat. Yksittäinen hymy on vielä kohteliaisuutta.',okL:'Hyviä merkkejä',ok:['Hän pitää katsekontaktia ja hymyilee takaisin','Hän kysyy sinulta jotain ja jatkaa juttua','Hän kääntyy sinuun päin tai palaa seuraasi'],noL:'Huonoja merkkejä',no:['Lyhyet vastaukset ja katse puhelimessa','Keho kääntyy poispäin tai ystävä tulee hakemaan','Hän mainitsee kumppaninsa'],v:'Ystävällisyys ei ole sama asia kuin kiinnostus. Asiakaspalvelussa hymy kuuluu työhön.',k:'signaalit merkit kehonkieli kiinnostunut'},
+{id:'p4',g:'m',c:'perus',t:'Kosketus',r:'y',l:'Suomessa henkilökohtainen tila on iso, ja tuntemattoman kosketus tuntuu nopeasti tunkeilevalta. Kättely on turvallinen. Muu kosketus odottaa, kunnes hän tekee aloitteen.',ok:['Kättely tai halaus, kun hän tarjoaa sitä','Tanssiote lavalla tanssin ajan'],no:['Käsi selälle, vyötärölle tai hiuksiin','Lähestyminen takaapäin','Kosketus, jota hän väistää: lopeta heti'],v:'Jos hän koskettaa käsivarttasi naurun lomassa, se on hyvä merkki. Lupa johonkin muuhun se ei ole.',k:'koskettaa kosketus halaus'},
+{id:'p5',g:'b',c:'perus',t:'Alkoholi ja flirtti',r:'y',l:'Alkoholi lisää rohkeutta ja heikentää tilannetajua samaan aikaan. Siksi juhlissa tarvitaan omat pelisäännöt.',ok:['Lasi vettä joka toisen juoman välissä','Numeroiden vaihto ja jatko selvin päin','Juoman tarjoaminen, kun kysyt ensin'],no:['Flirtti selvästi humalaisen kanssa','Juoman tilaaminen hänelle kysymättä','Asiat, joita et tekisi selvin päin'],v:'Jos epäröit, onko hän liian humalassa, hän on.',k:'alkoholi humala humalassa juominen känni'},
+{id:'p6',g:'n',c:'perus',t:'Näytä kiinnostus selvästi',l:'Moni mies ei huomaa hienovaraisia vihjeitä, eikä se kerro kiinnostuksen puutteesta. Selkeys auttaa kumpaakin.',ok:['Katse, hymy ja kysymys takaisin','Hakeudu hänen seuraansa uudestaan','Sano suoraan: ”Lähdetäänkö joskus kahville?”'],no:['Mustasukkaisuuden herättäminen','Pelailu, jossa hän ei tiedä, missä mennään'],v:'Naisen aloite on Suomessa tavallista, ja moni mies kokee sen helpotuksena.',k:'aloite vihje kiinnostus'},
+{id:'p7',g:'n',c:'perus',t:'Hänen signaalinsa',l:'Kiinnostunut mies on usein johdonmukainen: hän palaa juttuun ja muistaa, mitä kerroit.',okL:'Hyviä merkkejä',ok:['Hän kysyy sinusta ja muistaa yksityiskohtia','Hän hakeutuu seuraasi ja ehdottaa tekemistä','Hän voi olla hieman hermostunut'],noL:'Huonoja merkkejä',no:['Hän puhuu kumppanistaan','Hän vastaa lyhyesti ja katse harhailee','Hän flirttailee kaikkien kanssa samalla tavalla'],v:'',k:'signaalit merkit kiinnostunut mies'},
+{id:'p8',g:'n',c:'perus',t:'Samat pelisäännöt koskevat sinua',l:'Tilannetaju ei riipu sukupuolesta. Kosketus, valta-asema, työpaikka ja alkoholi vaativat naiseltakin samaa harkintaa.',ok:['Kysy ennen kuin kosket','Kunnioita hänen kieltävää vastaustaan samalla tavalla kuin toivot omaasi kunnioitettavan'],no:['Koskettelu, koska naiselta se olisi muka harmitonta','Kommentit miehen kehosta'],v:'',k:'kosketus koskettaa naisen aloite'},
+{id:'p9',g:'n',c:'perus',t:'Turvallisuus ensin',l:'Hyvä flirtti syntyy, kun olo on turvallinen. Nämä tavat eivät ole epäluuloa vaan arkista viisautta.',ok:['Ensitapaaminen julkisessa paikassa','Kerro ystävälle, missä ja kenen kanssa olet','Oma kyyti tai taksi kotiin','Pidä juoma silmiesi alla'],no:['Oman intuition sivuuttaminen kohteliaisuuden vuoksi'],v:'Jos jokin tuntuu väärältä, se riittää syyksi lähteä.',k:'turvallisuus turvallinen tapaaminen juoma kyyti'},
+{id:'p10',g:'n',c:'perus',t:'Kun mies ei tajua vihjettä',l:'Jos hän kiinnostaa mutta ei huomaa vihjeitäsi, tee aloite. Jos hän ei kiinnosta mutta ei lopeta, sano se suoraan.',ok:['”Haluaisin nähdä sinua uudestaan.”','”Olen vain ystävällinen, en flirttaile.”'],no:['Odottaminen, että hän arvaa'],v:'',k:'vihje ei tajua huomaa'},
+
+/* HETKET */
+{id:'h1',g:'b',c:'hetket',t:'Hyvät hetket',r:'g',l:'Paras hetki syntyy, kun olette jo samassa tilanteessa ja juttu nousee siitä luontevasti.',ok:['Yhteinen odotus tai tauko harrastuksessa','Juhlien rento vaihe ennen myöhäistä iltaa','Kun hän on itse aloittanut juttelun','Kun nauratte samalle asialle'],v:'Ajoitus voittaa repliikin. Hyvä hetki tekee tavallisestakin lauseesta toimivan.',k:'hetki ajoitus milloin'},
+{id:'h2',g:'b',c:'hetket',t:'Huonot hetket',r:'r',l:'Nämä tilanteet ovat huonoja, vaikka hän olisi kuinka kiinnostava.',no:['Hän on töissä tai kiireessä','Kuulokkeet päässä, kirja kädessä tai keskittynyt johonkin','Suru, sairaus tai järkytys','Myöhään illalla yksin hiljaisessa paikassa','Bussi, hissi tai jono, josta hän ei pääse pois','Heti eron tai menetyksen jälkeen'],v:'Pimeällä kadulla tuntemattoman lähestyminen tuntuu helposti uhkaavalta, vaikka aikeet olisivat hyvät. Tervehdi ja jatka matkaa.',k:'milloin ei kiire kuulokkeet pimeä ilta'},
+{id:'h3',g:'b',c:'hetket',t:'Illan ajoitus',l:'Juhlailta etenee vaiheittain. Tilannetajuun kuuluu myös se, että tietää milloin lopettaa.',okL:'Illan kulku',ok:['Alkuilta: tutustu ja kuuntele','Ilta: tanssi, naurua ja numeroiden vaihto','Lopetus ajoissa: ”Oli mukava jutella, jatketaanko joskus?”'],no:['Odottaminen viimeiseksi valomerkkiin asti','Tyrkyttäytyminen saattajaksi','Jatkoille houkuttelu, kun hänen ystävänsä lähtevät'],v:'Ilta jää hyvänä mieleen, kun lähdet hetkeä ennen kuin olisi pakko.',k:'ilta valomerkki lopetus jatkot'},
+{id:'h4',g:'n',c:'hetket',t:'Naistentanssit',r:'g',l:'Naistentansseissa haku kääntyy, ja se on oiva hetki näyttää kiinnostus ilman sanoja.',ok:['Hae se, jonka kanssa haluat tanssia','Kiitä tanssista ja jatka juttua, jos se kulkee','Hae uudestaan myöhemmin, jos tanssi oli hyvä'],no:['Varatun miehen hakeminen hänen kumppaninsa ohi'],v:'',k:'naistentanssit naistenhaku lavatanssit tanssilava'},
+
+/* PAIKAT */
+{id:'a1',g:'b',c:'paikat',t:'Harrastukset ja kurssit',r:'g',l:'Kuoro, tanssikurssi, seura, vaellus tai kansalaisopisto: yhteinen kiinnostus ja toistuvat tapaamiset antavat aikaa tutustua rauhassa.',ok:['Juttu yhteisestä aiheesta','Kahvi tai kävely harrastuksen jälkeen porukalla','Kutsu kahdestaan vasta, kun olette jutelleet useammin'],no:['Iskuyritys heti ensimmäisellä kerralla','Ryhmän tunnelman pilaaminen torjunnan jälkeen'],v:'Tapaatte joka tapauksessa uudestaan, joten pidä sävy kevyenä. Silloin kumpikin voi jatkaa harrastusta rauhassa.',k:'harrastus kurssi kuoro seura kansalaisopisto kalastus vaellus'},
+{id:'a2',g:'b',c:'paikat',t:'Lavatanssit',r:'g',l:'Lavalla tanssiin hakeminen on tapa, ja siksi lava on yksi Suomen luontevimmista paikoista tutustua.',ok:['Hae katseella ja kysymällä: ”Lähtisitkö tanssimaan?”','Kiitä tanssista ja saata takaisin paikalle','Juttele tanssin lomassa, se riittää'],no:['Ote, joka on tiukempi kuin tanssi vaatii','Kieltäytymisen syyn kysely','Saman ihmisen hakeminen joka tanssiin, jos hän ei hae takaisin'],v:'Naistentansseissa haku kääntyy: silloin naiset hakevat.',k:'lavatanssit tanssilava tanssit lava naistentanssit'},
+{id:'a3',g:'b',c:'paikat',t:'Baari ja yökerho',r:'y',l:'Sinne tullaan tapaamaan muita, mutta melu ja alkoholi tekevät tilannetajusta vaikeampaa.',ok:['Katse ja hymy ennen kuin menet puhumaan','Juoman tarjoaminen, kun kysyt ensin','Juttelu rauhallisemmassa kohdassa, jos hän haluaa'],no:['Seuraaminen tiskiltä toiselle','Tunkeutuminen porukan keskelle','Hänen erottamisensa ystävistään'],v:'Hänen ystävänsä ovat hänen turvaverkkonsa. Kun tervehdit myös heitä, hänen on helpompi jatkaa juttua.',k:'baari yökerho klubi pubi ravintola'},
+{id:'a4',g:'b',c:'paikat',t:'Kahvila',r:'y',l:'Kahvilaan tullaan usein omaan rauhaan. Jonossa lyhyt kommentti voi silti toimia.',ok:['Lyhyt havainto: ”Onko tuo korvapuusti yhtä hyvä kuin miltä näyttää?”','Hymy ja hyvän päivänjatkon toivotus'],no:['Läppärillä työskentelevän keskeyttäminen','Viereen istuminen, kun tilaa on muuallakin'],v:'Jos juttu jatkuu itsestään, hyvä. Jos ei, olet vain ystävällinen ihminen kahvijonossa.',k:'kahvila kahvi jono'},
+{id:'a5',g:'b',c:'paikat',t:'Kauppa',r:'y',l:'Kauppareissu on arkea, ja arjessa kevyt sananvaihto on mukavaa, kun se jää lyhyeksi.',ok:['Kommentti tuotteesta tai tilanteesta','Avun tarjoaminen ylähyllyllä'],no:['Seuraaminen hyllyltä toiselle','Odottelu parkkipaikalla'],v:'',k:'kauppa ruokakauppa marketti'},
+{id:'a6',g:'b',c:'paikat',t:'Kuntosali',r:'r',l:'Salilla ollaan treenaamassa, ja moni toivoo saavansa olla siellä rauhassa.',ok:['Tervehdys tutuille kasvoille','Laitteen vuoron kysyminen kohteliaasti'],no:['Puhuminen kesken sarjan','Neuvot, joita ei pyydetty','Tuijotus peilin kautta'],v:'Jos tutustutte ajan myötä, juttele treenin jälkeen aulassa, älä kesken treenin.',k:'kuntosali sali salilla treeni urheilu jumppa'},
+{id:'a7',g:'b',c:'paikat',t:'Työpaikka',r:'y',l:'Moni pari on tavannut töissä, mutta työpaikalla jokainen virhe näkyy maanantaina kahvihuoneessa.',ok:['Yksi selkeä kysymys työajan ulkopuolella: ”Lähtisitkö joskus kahville?”','Vastauksen kunnioittaminen ja työn jatkaminen normaalisti'],no:['Flirtti palavereissa tai asiakkaiden kuullen','Toistuvat vihjailut','Esihenkilö ja alainen: katso Henkilöt ja asemat'],v:'Seksuaalinen häirintä on tasa-arvolaissa kiellettyä, ja työnantajan on puututtava siihen.',k:'työpaikka työ toimisto kollega työkaveri'},
+{id:'a8',g:'b',c:'paikat',t:'Kadulla ja julkisilla',r:'r',l:'Kadulla ihmiset ovat matkalla jonnekin. Pysäyttäminen tai perään puhuminen tuntuu helposti uhkaavalta.',ok:['Hymy ja tervehdys ohimennen'],no:['Perään huutelu: se ei ole flirttiä','Pysäyttäminen tai rinnalla kävely','Juttelu bussissa, josta hän ei pääse pois'],v:'',k:'katu kadulla julkiset bussi juna huutelu'},
+{id:'a9',g:'b',c:'paikat',t:'Risteily',r:'y',l:'Laivalla tunnelma on rento ja tanssiravintolat täynnä, mutta alkoholi ja suljettu tila vaativat tavallista enemmän tilannetajua.',ok:['Tanssi, karaoke tai yhteinen pöytä porukalla','Numeroiden vaihto ja jatko maissa'],no:['Kutsu hyttiin tuntemattomalle','Painostus, kun ilta venyy'],v:'',k:'risteily laiva ruotsinlaiva hytti'},
+{id:'a10',g:'b',c:'paikat',t:'Hautajaiset, sairaala ja kirkko',r:'r',l:'Näissä paikoissa ihmiset ovat surun, huolen tai pyhän äärellä.',ok:['Läsnäolo ja lämpö ilman taka-ajatuksia'],no:['Kaikki flirtti'],v:'Jos tunnet yhteyden tällaisessa paikassa, anna ajan kulua. Tilaisuus tulee myöhemmin, jos on tullakseen.',k:'hautajaiset muistotilaisuus sairaala terveyskeskus kirkko'},
+{id:'a11',g:'b',c:'paikat',t:'Kylä, mökki ja naapurusto',r:'y',l:'Pienessä yhteisössä kaikki tuntevat kaikki, ja naapurisopu kestää pidempään kuin ihastus.',ok:['Talkoot, kyläjuhlat ja yhteinen tekeminen','Hidas tutustuminen'],no:['Flirtti varatun naapurin kanssa','Juorujen aiheuttaminen'],v:'',k:'naapuri mökki kylä taloyhtiö talkoot'},
+
+/* HENKILÖT JA ASEMAT */
+{id:'s1',g:'b',c:'henk',t:'Ei koskaan',r:'r',l:'Nämä rajat eivät jousta tilanteen, tunnelman tai juhlan mukaan.',no:['Alaikäiset. Jos epäilet ikää, vastaus on ei.','Ihminen, joka on sanonut ei tai vetäytynyt','Selvästi humalainen','Varattu ihminen, kun tiedät sen','Ystävän puoliso'],v:'',k:'alaikäinen nuori varattu naimisissa ystävän puoliso raja'},
+{id:'s2',g:'b',c:'henk',t:'Valta-asemat',r:'r',l:'Kun toinen on sinusta riippuvainen, hän ei voi vapaasti kieltäytyä ilman pelkoa seurauksista. Siksi flirtti valta-asemasta käsin on aina väärin, vaikka tunne olisi aito.',ok:['Jos tunne on aito, odota kunnes valta-asema on päättynyt'],no:['Esihenkilö ja alainen','Opettaja tai kouluttaja ja opiskelija','Valmentaja ja urheilija','Hoitaja, lääkäri tai terapeutti ja potilas tai asiakas','Viranomainen ja asiakas, vuokranantaja ja vuokralainen'],v:'',k:'valta-asema esihenkilö esimies pomo alainen opettaja opiskelija valmentaja potilas lääkäri hoitaja terapeutti vuokranantaja'},
+{id:'s3',g:'b',c:'henk',t:'Asiakaspalvelijat',r:'y',l:'Tarjoilijan, myyjän tai kampaajan ystävällisyys kuuluu työhön, eikä hän voi kävellä pois asiakkaan luota.',ok:['Kiitos, hyvä palaute ja tippi siellä, missä se on tapana','Jos yhteys tuntuu aidolta: jätä oma numerosi kerran, ilman odotuksia'],no:['Numeron kysely kesken työvuoron','Asiointi uudestaan ja uudestaan hänen takiaan','Kommentit ulkonäöstä'],v:'',k:'asiakaspalvelu tarjoilija myyjä kampaaja baarimikko kassa'},
+{id:'s4',g:'b',c:'henk',t:'Kollega samalla tasolla',r:'y',l:'Työkaveri on mahdollinen, kunhan etenet hitaasti ja hyväksyt vastauksen heti.',ok:['Tutustuminen työporukan menoissa','Yksi selkeä kysymys työajan ulkopuolella'],no:['Uudet yritykset kieltävän vastauksen jälkeen','Työtilanteet tekosyynä'],v:'Jos vastaus on ei, kohtele häntä seuraavana päivänä täsmälleen kuten ennenkin.',k:'kollega työkaveri työtoveri'},
+{id:'s5',g:'b',c:'henk',t:'Ikäero',r:'y',l:'Aikuisten ikäero on heidän oma asiansa. Kun ikäeroon liittyy asema, kuten nuori kesätyöntekijä ja vakituinen pomo, raja tulee vastaan.',ok:['Tasavertainen tilanne, esimerkiksi harrastus tai tanssit'],no:['Nuori kesätyöntekijä, harjoittelija tai opiskelija','Ystäväsi lapsi'],v:'',k:'ikäero ikä nuorempi vanhempi kesätyöntekijä'},
+{id:'s6',g:'b',c:'henk',t:'Juuri eronnut tai leskeksi jäänyt',r:'y',l:'Ihminen voi tarvita ystävää enemmän kuin ihailijaa.',ok:['Kuunteleminen ja tuki','Aikaa: anna hänen tehdä aloite'],no:['Vitsit siitä, että nyt hän on vapaa','Kiirehtiminen'],v:'',k:'ero eronnut leski suru'},
+
+/* JUHLAT JA MERKKIPÄIVÄT */
+{id:'j1',g:'b',c:'juhlat',t:'Pikkujoulut',r:'r',l:'Kollegat, alkoholi ja myöhäinen ilta. Maanantai tulee joka tapauksessa.',ok:['Hyvä juttu, tanssi ja nauru porukassa','Kotiinlähtö ajoissa'],no:['Esihenkilön ja alaisen flirtti','Koskettelu ja selitys, että se oli vain vitsi','Viestit yöllä juhlien jälkeen'],v:'Pikkujoulusääntö: älä tee mitään, mitä et halua kuulla kahvihuoneessa maanantaina.',k:'pikkujoulut pikkujoulu firman juhlat työpaikan juhlat'},
+{id:'j2',g:'b',c:'juhlat',t:'Joulu',r:'g',l:'Joulu on perheen ja rauhan aikaa. Parhaimmillaan se on lämmin tilaisuus huomioida omaa kumppania tai tuoretta tuttavuutta pienellä eleellä.',ok:['Jouluviesti ihmiselle, johon olet tutustumassa','Kumppanille kirje tai yhteinen kävely jouluyönä','Lahja, joka kertoo, että kuuntelit'],no:['Flirtti suvun joulupöydässä sukulaisen kumppanin kanssa','Liian iso lahja tuoreelle tuttavuudelle'],v:'',k:'joulu jouluaatto joulupäivä joulukortti joululahja'},
+{id:'j3',g:'b',c:'juhlat',t:'Uusivuosi',r:'y',l:'Keskiyön suukko on elokuvien kuva, ei oikeus. Lämmin halaus ja hyvän vuoden toivotus toimivat aina.',ok:['Ilotulituksen katsominen yhdessä','”Hyvää uutta vuotta” ja halaus, jos hän tarjoaa sitä','Viesti keskiyöllä ihmiselle, jota ajattelet'],no:['Suukko kysymättä','Lupaukset ja tunnustukset kuohuviinin voimalla'],v:'',k:'uusivuosi uudenvuodenaatto uutenavuotena keskiyö suukko suudelma ilotulitus raketit'},
+{id:'j4',g:'b',c:'juhlat',t:'Ystävänpäivä 14.2.',r:'g',l:'Suomessa ystävänpäivä on ystävien päivä eikä pelkkää romantiikkaa. Siksi se on matalan kynnyksen päivä muistaa toista.',ok:['Ystävänpäiväviesti tai kortti','Kumppanille treffit tai yllätys','Tuoreelle tuttavuudelle kevyt ”Hyvää ystävänpäivää!”'],no:['Ruusukimppu ihmiselle, jonka tapasit kerran','Paine siitä, että päivän on oltava romanttinen'],v:'',k:'ystävänpäivä valentine ystävänpäivänä'},
+{id:'j5',g:'b',c:'juhlat',t:'Naistenpäivä 8.3.',r:'y',l:'Joillain työpaikoilla naistenpäivänä muistetaan naisia. Kyse on huomionosoituksesta, ei flirtistä.',ok:['Jos annat kukan, anna kaikille tai ei kenellekään','Kumppanin muistaminen'],no:['Päivä tekosyynä flirttiin työpaikalla'],v:'',k:'naistenpäivä kukka'},
+{id:'j6',g:'b',c:'juhlat',t:'Vappu',r:'g',l:'Karnevaalitunnelma, piknikit ja serpentiinit tekevät vapusta helpon päivän tutustua, kunhan alkoholi pysyy kohtuudessa.',ok:['Piknikillä yhteinen nauru ja tarjoilut','Simaa ja munkkeja koko porukalle'],no:['Humalainen tyrkyttäytyminen torilla'],v:'',k:'vappu vappuaatto piknik'},
+{id:'j7',g:'b',c:'juhlat',t:'Juhannus',r:'y',l:'Valoisa yö, kokko ja tanssilavat ovat romanttinen yhdistelmä, mutta juhannuksena juodaan paljon ja ollaan vesillä.',ok:['Juttelu kokon äärellä ja yhteinen tanssi lavalla','Iltauinti porukalla ja selvin päin'],no:['Veneretket humalassa','Painostava tunnelma mökkijuhlissa'],v:'',k:'juhannus juhannusaatto kokko mökki'},
+{id:'j8',g:'b',c:'juhlat',t:'Häät',r:'g',l:'Häissä juhlitaan rakkautta, ja ihmiset ovat avoimella mielellä. Tanssiin pyytäminen kuuluu asiaan.',ok:['Juttu pöytäseurueen kanssa: ”Mistä tunnet hääparin?”','Tanssi ja kiitos tanssista'],no:['Hääparin päivän varastaminen draamalla','Liiallinen juominen'],v:'',k:'häät häissä hääjuhla hääjuhlissa hääpari morsian sulhanen kaaso bestman'},
+{id:'j9',g:'b',c:'juhlat',t:'Merkkipäivät',r:'g',l:'Syntymäpäivä- ja merkkipäiväjuhlissa keskiössä on päivänsankari. Vieraiden kesken tutustuminen on luontevaa, kunhan se pysyy hillittynä.',ok:['Juttu yhteisestä tuttavasta eli päivänsankarista','Kumppanille merkkipäivänä aito puhe tai kirje'],no:['Huomion vieminen päivänsankarilta','Flirtti päivänsankarin puolison kanssa'],v:'',k:'merkkipäivä syntymäpäivä synttärit 50-vuotisjuhlat 60-vuotisjuhlat päivänsankari'},
+{id:'j10',g:'b',c:'juhlat',t:'Valmistujaiset ja perhejuhlat',r:'r',l:'Perhejuhlissa vieraat ovat kaiken ikäisiä, ja juhla kuuluu päivänsankarille ja perheelle.',ok:['Lämmin ja kohtelias seurustelu kaikkien kanssa'],no:['Flirtti nuorten vieraiden kanssa','Flirtti, joka tekee perheelle tilanteesta kiusallisen'],v:'',k:'valmistujaiset ylioppilasjuhlat rippijuhlat ristiäiset perhejuhla'},
+{id:'j11',g:'b',c:'juhlat',t:'Itsenäisyyspäivä 6.12.',r:'g',l:'Moni katsoo Linnan juhlia porukalla ja pukeutuu itsekin juhlavasti. Asuista puhuminen on silloin luontevaa.',ok:['Kehu valintaa: ”Tuo väri sopii sinulle”','Kynttilät ikkunalla ja rauhallinen ilta kumppanin kanssa'],no:['Kommentit vartalosta'],v:'',k:'itsenäisyyspäivä linnan juhlat iltapuku'},
+{id:'j12',g:'b',c:'juhlat',t:'Äitienpäivä ja isänpäivä',r:'g',l:'Nämä ovat perheen päiviä, joten flirtti kuuluu niinä omalle kumppanille.',ok:['Kiitos kumppanille vanhemmuudesta','Aamiainen ja kortti, jossa on oma lause'],v:'',k:'äitienpäivä isänpäivä perhe'},
+
+/* BILEET */
+{id:'b1',g:'b',c:'bileet',t:'Kotibileet',r:'g',l:'Isännän tai emännän ystävät ovat valmiiksi samaa porukkaa, ja keittiö on bileiden paras juttelupaikka.',ok:['Kysy: ”Mistä tunnet isännän?”','Auta tarjoilussa, niin juttu syntyy','Pelit ja musiikki yhteisenä aiheena'],no:['Ohjailu makuuhuoneeseen','Juhlien järjestäjän kumppani'],v:'',k:'kotibileet bileet juhlat kotijuhlat'},
+{id:'b2',g:'b',c:'bileet',t:'Kun hän on ystävien kanssa',r:'y',l:'Ystävät ovat hänen turvaverkkonsa. Jos he pitävät sinusta, olet jo puolimatkassa.',ok:['Tervehdi koko porukkaa','Pidä juttu yhteisenä koko porukan kanssa'],no:['Hänen houkuttelunsa erilleen ystävistään','Ystävien ohittaminen'],v:'',k:'ystävät kaveriporukka porukka seurue'},
+{id:'b3',g:'b',c:'bileet',t:'Tanssilattia',r:'y',l:'Tanssilattialla viestitään katseella ja liikkeellä, ja ne pitää lukea oikein.',ok:['Katsekontakti ja hymy ennen lähestymistä','Tanssi vierekkäin ennen kuin tanssitte yhdessä'],no:['Lähestyminen ja koskettelu takaapäin','Tunkeutuminen hänen tanssiseuransa väliin'],v:'',k:'tanssilattia tanssi disko yökerho'},
+{id:'b4',g:'b',c:'bileet',t:'Jatkot ja kotiinlähtö',r:'y',l:'Illan loppu ratkaisee, millaisena ilta muistetaan.',ok:['Numeroiden vaihto ja jatko selvin päin','Varmistus, että hän pääsee kotiin turvallisesti oman porukkansa kanssa'],no:['Ylipuhuminen jatkoille','Kyydin tarjoaminen tuntemattomalle sillä odotuksella'],v:'',k:'jatkot kotimatka taksi kyyti'},
+
+/* ARKI */
+{id:'r1',g:'b',c:'arki',t:'Koiralenkki',r:'g',l:'Koira on maailman paras avaus, ja omistaja juttelee siitä yleensä mielellään.',ok:['Kysy ensin: ”Saako sitä silittää?”','Koirajuttu ja hyvän päivänjatkon toivotus'],no:['Omistajan ohittaminen ja koiran ruokkiminen kysymättä'],v:'',k:'koira lenkki koiralenkki puisto'},
+{id:'r2',g:'b',c:'arki',t:'Työmatka ja joukkoliikenne',r:'y',l:'Samalla vuorolla kulkevat kasvot tulevat tutuiksi, mutta kulkuneuvosta ei voi lähteä kesken.',ok:['Tervehdys tutulle kasvolle','Juttu pysäkillä eikä ahtaassa bussissa'],no:['Viereen istuminen, kun muualla on tilaa','Juttelun jatkaminen, kun hän palaa puhelimeensa'],v:'',k:'työmatka bussi juna ratikka pysäkki'},
+{id:'r3',g:'b',c:'arki',t:'Lasten harrastukset ja koulu',r:'y',l:'Vanhempien kesken tutustuminen on luontevaa, mutta lasten tapahtumat eivät ole aikuisten flirttiä varten.',ok:['Ystävällinen juttu katsomossa','Kahvi, kun tunnette paremmin'],no:['Flirtti lasten nähden','Flirtti varatun vanhemman kanssa'],v:'',k:'lapset koulu päiväkoti vanhemmat harrastus katsomo'},
+{id:'r4',g:'b',c:'arki',t:'Arjen pienet hetket',r:'g',l:'Kirjasto, tori ja ruokajono: arjen kohtaamiset ovat pieniä, ja niihin riittää pieni ele.',ok:['Hymy ja yksi lause','”Hyvää viikonloppua!”'],no:['Hetken venyttäminen väkisin pidemmäksi'],v:'Arjessa flirtti on usein vain sitä, että toinen lähtee paikalta vähän paremmalla mielellä.',k:'arki kirjasto tori jono kohtaaminen'},
+
+/* SANAT JA ALOITUKSET */
+{id:'w1',g:'m',c:'sanat',t:'Avaukset, jotka toimivat',l:'Paras avaus nousee tilanteesta, ja se on kysymys, johon on helppo vastata.',ok:['”Oletko käynyt täällä ennenkin? Mitä suosittelisit?”','”Hieno kirjavalinta, kannattaako lukea?”','”Halusin vain sanoa, että sinulla on hieno nauru. Mukavaa iltaa!” Ja sitten lähdet.','”Lähtisitkö tanssimaan?”'],no:['Valmiit iskurepliikit','Seksuaaliset vihjaukset','”Hymyile vähän”','”Miksi noin kaunis nainen on yksin?”'],v:'Rehellisyys toimii paremmin kuin nokkeluus. Hän huomaa, ettet esitä.',k:'avaus avauslause aloitus repliikki iskurepliikki mitä sanoa'},
+{id:'w2',g:'n',c:'sanat',t:'Avaukset, jotka toimivat',l:'Suora ja ystävällinen avaus toimii, koska moni mies saa avauksia harvoin.',ok:['”Saanko kysyä mielipidettäsi tästä?”','”Lähtisitkö tanssimaan?”','”Olet hauska. Jatketaanko juttua joskus kahvin merkeissä?”'],no:['Piikittely, jolla testaat, kestääkö hän','Vihjaukset, joita hän ei osaa tulkita'],v:'',k:'avaus avauslause aloitus repliikki mitä sanoa'},
+{id:'w3',g:'b',c:'sanat',t:'Kehun tasot',l:'Mitä paremmin tunnette, sitä henkilökohtaisempi kehu sopii.',okL:'Porras porrastaan',ok:['Valinta: vaatteet, kirja tai mielipide sopivat tuntemattomalle','Persoona: nauru, huumori ja ajatukset, kun olette jutelleet','Ulkonäkö yleisesti: ”Näytät hyvältä tänään” tutulle'],no:['Keho: ei koskaan tuntemattomalle'],v:'',k:'kehu kehuminen kohteliaisuus'},
+{id:'w4',g:'m',c:'sanat',t:'Numeron tai treffien pyytäminen',l:'Kysy suoraan ja anna samassa lauseessa helppo tapa kieltäytyä.',ok:['”Oli tosi kiva jutella. Lähtisitkö joskus kahville?”','”Vaihdetaanko numeroita? Ei haittaa, jos et halua.”','Ehdota päivää ja paikkaa: julkinen ja rento paikka päivällä tai alkuillasta'],no:['Kysely monta kertaa samana iltana','Hänen puhelimensa ottaminen omaan käteen'],v:'',k:'numero puhelinnumero treffit kahville pyytää'},
+{id:'w5',g:'n',c:'sanat',t:'Treffien ehdottaminen',l:'Voit ehdottaa itse. Valitse paikka, jossa sinulla on hyvä ja turvallinen olo.',ok:['”Mennäänkö kahville lauantaina?”','Julkinen paikka ja rajattu aika ensimmäisellä kerralla'],no:['Kotiosoitteen antaminen heti'],v:'',k:'numero treffit kahville ehdottaa pyytää'},
+{id:'w6',g:'m',c:'sanat',t:'Huumori',l:'Huumori on flirtin tärkein työkalu, kun se tekee tilanteesta kevyen eikä tee ketään naurunalaiseksi.',ok:['Itseironia sopivina annoksina','Tilannekomiikka, jonka molemmat näkevät'],no:['Piikittely ja vähättely','Vitsit hänen ulkonäöstään tai jostain ihmisryhmästä'],v:'',k:'huumori vitsi hauska'},
+{id:'w7',g:'n',c:'sanat',t:'Kehu miehelle',l:'Moni mies saa kehuja harvoin, joten aito kehu jää mieleen pitkäksi aikaa.',ok:['Kehu taitoa tai tekoa: ”Tuo oli hienosti hoidettu”','Kehu tyyliä: ”Hieno paita”','Kehu huumoria'],no:['Kehon ja ulkonäön yksityiskohdat tuntemattomalle'],v:'',k:'kehu kehuminen kohteliaisuus mies'},
+
+/* VIESTIT JA SOVELLUKSET */
+{id:'v1',g:'m',c:'viestit',t:'Ensimmäinen viesti',l:'Hyvä avausviesti osoittaa, että luit profiilin, ja päättyy kysymykseen.',ok:['”Näin, että olet vaeltanut Lapissa. Mikä reitti oli paras?”','Lyhyt ja ystävällinen'],no:['Pelkkä ”moi”','Ulkonäkökommentti ensimmäisenä','Sama kopioitu viesti kaikille'],v:'',k:'ensimmäinen viesti tinder sovellus deittisovellus profiili deitti netti'},
+{id:'v2',g:'n',c:'viestit',t:'Ensimmäinen viesti',l:'Joissain sovelluksissa nainen aloittaa. Avausviestiksi riittää kysymys hänen profiilistaan.',ok:['”Komea kala kuvassa. Mistä se on saatu?”','Lyhyt, ystävällinen ja persoonallinen'],no:['Liian henkilökohtaiset tiedot heti alussa'],v:'Videopuhelu ennen tapaamista on hyvä tapa varmistaa, että ihminen on se, joka sanoo olevansa.',k:'ensimmäinen viesti sovellus deittisovellus profiili deitti netti'},
+{id:'v3',g:'b',c:'viestit',t:'Viestien rytmi',l:'Viesteissä tilannetaju tarkoittaa, että mukautuu toisen tahtiin.',ok:['Vastaa suunnilleen samalla tahdilla ja pituudella','Ehdota tapaamista, kun juttu kulkee'],no:['Viisi viestiä putkeen ilman vastausta','Yöviestit alkoholin voimalla','Mustasukkaisuus vastausajasta'],v:'Jos vastaukset hiipuvat, anna olla. Hiljaisuuskin on vastaus.',k:'viestit viestittely whatsapp tekstiviesti rytmi'},
+{id:'v4',g:'b',c:'viestit',t:'Kuvat',r:'r',l:'Pyytämätön seksuaalinen kuva ei ole flirttiä vaan ahdistelua. Vuoden 2023 lakiuudistuksen jälkeen se voi Suomessa olla rikos.',ok:['Tavalliset kuvat yhteisestä aiheesta: kala, maisema, ruoka'],no:['Pyytämättömät intiimit kuvat','Toisen lähettämien kuvien näyttäminen tai levittäminen'],v:'Katso Laki lyhyesti.',k:'kuva kuvat intiimi alastonkuva lähettää'},
+{id:'v5',g:'b',c:'viestit',t:'Ensitreffit',r:'g',l:'Ensitreffien tehtävä on selvittää, onko teillä hauskaa yhdessä. Mitään muuta niiltä ei tarvitse saada.',ok:['Julkinen paikka ja rento ohjelma: kahvi, kävely tai näyttely','Kysy ja kuuntele, puhukaa vuorotellen','Kiitos illasta ja rehellinen viesti jälkikäteen'],no:['Kotiin kutsuminen ensitreffeillä','Juominen hermostukseen'],v:'',k:'ensitreffit treffit tapaaminen deitti'},
+{id:'v6',g:'b',c:'viestit',t:'Ghostaus',r:'y',l:'Jos et ole kiinnostunut, lyhyt ja ystävällinen viesti on kohteliaampi kuin katoaminen.',ok:['”Oli kiva tavata, mutta en usko, että tästä tulee enempää. Kaikkea hyvää!”'],no:['Katoaminen kesken sovittujen suunnitelmien'],v:'',k:'ghostaus katoaminen ghostata'},
+
+/* OMAN KUMPPANIN KANSSA */
+{id:'k1',g:'m',c:'pari',t:'Flirtti omalle vaimolle',l:'Flirtti ei lopu häihin. Pitkässä suhteessa se on pieniä merkkejä siitä, että huomaat hänet yhä.',ok:['Kehu, joka ei liity kotitöihin: ”Näytät hyvältä tänään”','Viesti keskellä päivää: ”Ajattelin sinua”','Treffit kalenteriin, vaikka kerran kuussa','Kosketus ohimennen: käsi olalle tai halaus keittiössä, jos hän pitää siitä'],no:['Toisten naisten kehuminen hänen kuultensa','Flirtti vain silloin, kun haluat jotain'],v:'Hääpäivä ja syntymäpäivä kalenteriin muistutuksen kanssa. Muistaminen on parhaita flirttejä.',k:'vaimo puoliso kumppani parisuhde avioliitto hääpäivä oma'},
+{id:'k2',g:'n',c:'pari',t:'Flirtti omalle miehelle',l:'Pitkässä suhteessa flirtti on pieniä merkkejä siitä, että hän on yhä se, jonka valitsit.',ok:['Kehu, joka ei liity tekemisiin: ”Näytät komealta”','Viesti päivällä: ”Ikävä”','Treffien ehdottaminen itse','Kiitos asioista, joita hän tekee huomaamatta'],no:['Toisten miesten kehuminen hänen kuultensa','Flirtti vain silloin, kun tarvitset jotain'],v:'',k:'mies puoliso aviomies kumppani parisuhde avioliitto hääpäivä oma'},
+{id:'k3',g:'b',c:'pari',t:'Arjen romantiikka',r:'g',l:'Pienet asiat toistuvasti painavat enemmän kuin yksi suuri ele vuodessa.',ok:['Kahvi sängyn viereen','Yhteinen ilta ilman puhelimia','Uusinta vanhassa treffipaikassa'],v:'',k:'romantiikka arki parisuhde'},
+{id:'k4',g:'b',c:'pari',t:'Flirtti muiden kanssa kumppanin nähden',r:'r',l:'Kevyt ystävällisyys on eri asia kuin flirtti, joka saa kumppanin tuntemaan itsensä sivuutetuksi.',ok:['Ystävällisyys kaikkia kohtaan','Huomio omalle kumppanille juhlissa'],no:['Flirtti, jota et haluaisi kumppanin näkevän'],v:'',k:'mustasukkaisuus kumppani juhlat'},
+
+/* KUN VASTAUS ON EI */
+{id:'e1',g:'b',c:'ei',t:'Kun hän sanoo ei',l:'”Ei kiitos”, epäröinti tai vaihtuva puheenaihe tarkoittavat samaa. Hyvin otettu pakki jättää sinusta hyvän kuvan.',ok:['”Selvä, mukavaa illanjatkoa!” ja lähdet','Seuraavalla kerralla tavallinen tervehdys'],no:['Syyn kysely tai neuvottelu','Uusi yritys samana iltana','Loukkaantuminen ääneen tai pahan puhuminen hänestä'],v:'Jos hän kertoo olevansa varattu, hyväksy se. Asiaa ei tarvitse tarkistaa.',k:'torjunta pakki rukkaset ei kiitos kieltäytyy'},
+{id:'e2',g:'b',c:'ei',t:'Kun et tiedä, oliko se ei',l:'Epäselvä vastaus tarkoittaa käytännössä kieltävää vastausta.',ok:['Anna hänelle tilaa ja mahdollisuus tehdä aloite','Ole ystävällinen ilman odotuksia'],no:['Painostus selvän vastauksen saamiseksi'],v:'',k:'epäselvä vastaus'},
+{id:'e3',g:'m',c:'ei',t:'Kun sinä haluat sanoa ei',l:'Myös mies saa kieltäytyä. Lyhyt ja ystävällinen vastaus riittää.',ok:['”Kiitos, mutta en ole kiinnostunut.”','”Olen varattu.”'],no:['Naureskelu tai hänen nolaamisensa'],v:'',k:'kieltäytyä torjua ei kiitos'},
+{id:'e4',g:'n',c:'ei',t:'Kun haluat sanoa ei',l:'Lyhyt ja selkeä ei on ystävällisempi kuin epämääräinen. Sinun ei tarvitse selittää.',ok:['”Ei kiitos, en ole kiinnostunut.”','”Kiitos, mutta jatkan iltaa ystävieni kanssa.”'],no:['Valkoinen valhe, joka jättää oven auki, jos et halua sitä'],v:'',k:'kieltäytyä torjua torjunta ei kiitos'},
+{id:'e5',g:'n',c:'ei',t:'Kun hän ei hyväksy kieltoasi',r:'r',l:'Jos sanot selvästi ei ja hän jatkaa, kyse ei ole enää flirtistä.',ok:['Sano vielä kerran selvästi ja poistu','Hae ystävä, henkilökunta tai järjestyksenvalvoja','Hätätilanteessa soita 112'],no:['Paikalle jääminen kohteliaisuuden vuoksi'],v:'',k:'häirintä ahdistelu häiriköinti ei mene perille'},
+
+
+/* ===== LIEKKI: viettely ===== */
+{id:'L1',m:'l',g:'b',c:'lperus',t:'Viettely on kutsu',l:'Hyvä viettely on jännitteen rakentamista yhdessä. Toinen tuntee itsensä halutuksi ja tietää koko ajan voivansa sanoa ei.',ok:['Kärsivällisyys: anna jännitteen kasvaa','Huomio häneen eikä omaan suoritukseen','Kiireettömyys, joka viestii itsevarmuutta'],no:['Valloitus- ja pistepuhe','Manipulointikikat: vähättely, mustasukkaisuuden lietsonta, eristäminen ystävistä','Alkoholi rohkaisijana tai keinona'],v:'Paras viettely on sellaista, josta hän kertoisi ystävilleen ilolla seuraavana päivänä.',k:'viettely vietellä perusta'},
+{id:'L2',m:'l',g:'b',c:'lperus',t:'Suostumus on viehättävää',l:'Kysyminen ei latista tunnelmaa, kun sen tekee lämpimästi. Se kertoo, että välität hänen kokemuksestaan.',ok:['”Saanko suudella sinua?”','”Haluatko, että jatketaan?”','”Kerro, jos haluat hidastaa.”'],no:['Oletus, että hiljaisuus tarkoittaa kyllä','Kerran saatu kyllä lupana kaikkeen'],v:'Kyllä on voimassa vain siihen hetkeen ja siihen asiaan. Kumpikin voi perua milloin tahansa.',k:'suostumus kysyä lupa'},
+{id:'L3',m:'l',g:'b',c:'lperus',t:'Jännite ja odotus',l:'Viettelyn tehokkain aines on odotus. Pienet, toistuvat ja vähitellen vahvistuvat merkit tekevät enemmän kuin yksi suuri liike.',ok:['Katse, joka viipyy hetken pidempään','Hiljaisuus, jota ei tarvitse täyttää','Kosketus, joka on ohimenevä mutta tarkoituksellinen'],no:['Kiirehtiminen','Liika puhe omasta itsestä'],v:'',k:'jännite odotus'},
+{id:'L4',m:'l',g:'b',c:'lperus',t:'Tunnelma',l:'Ympäristö puhuu puolestasi: valo, ääni ja rauha tekevät tilasta kutsuvan.',ok:['Himmeä valo, kynttilät ja hyvä musiikki hiljaisella','Siisti koti ja puhtaat lakanat aikuisen perusasioina','Puhelimet pois näkyvistä'],no:['Kirkkaat valot ja televisio taustalla','Lavastettu tunnelma, joka tuntuu ansalta'],v:'',k:'tunnelma kynttilät musiikki koti'},
+{id:'L5',m:'l',g:'m',c:'lperus',t:'Itsevarmuus ilman röyhkeyttä',l:'Itsevarmuus on rauhaa: et tarvitse tiettyä lopputulosta, jotta ilta olisi hyvä.',ok:['Rauhallinen puhe ja kiireettömät liikkeet','Huumori omasta itsestä','Kuunteleminen ja tarkentavat kysymykset'],no:['Esittäminen tai kerskailu','Painostus, kun et saa haluamaasi'],v:'Mies, joka ottaa kieltävän vastauksen tyynesti, on yllättävän viehättävä.',k:'itsevarmuus varmuus'},
+{id:'L6',m:'l',g:'m',c:'lperus',t:'Tee hänelle turvallinen olo',l:'Hän voi rentoutua vasta, kun tietää pääsevänsä tilanteesta pois. Sano se ääneen ja tarkoita sitä.',ok:['Ensimmäiset tapaamiset julkisessa paikassa','Tarjoa taksi ja varmista, että hän pääsee kotiin','”Voit lähteä milloin vain, ei paineita.”'],no:['Tilanne, jossa hänen kotimatkansa riippuu sinusta','Kotiin kutsuminen ensitreffeillä'],v:'',k:'turvallisuus turvallinen taksi'},
+{id:'L7',m:'l',g:'n',c:'lperus',t:'Naisen aloite',l:'Moni mies odottaa merkkiä ja on helpottunut, kun nainen näyttää haluavansa edetä.',ok:['Nojaa lähemmäs ja anna katseen viipyä','Tartu hänen käteensä','Sano suoraan: ”Haluaisin suudella sinua.”'],no:['Vihjeet, jotka jäävät liian hienovaraisiksi','Oletus, että miehen on aina tehtävä aloite'],v:'',k:'aloite naisen aloite'},
+{id:'L8',m:'l',g:'n',c:'lperus',t:'Oma turvallisuus',l:'Viettely on parhaimmillaan, kun olo on turvallinen. Uuden tuttavuuden kanssa tämä kannattaa järjestää etukäteen.',ok:['Kerro ystävälle, missä olet ja kenen kanssa','Oma kyyti tai taksiraha kotiin','Hänen kotiinsa vasta, kun tunnet hänet'],no:['Jääminen, kun jokin tuntuu väärältä'],v:'Sinulla on aina oikeus lähteä, myös kesken illan.',k:'turvallisuus turvallinen kyyti ystävä'},
+
+{id:'L9',m:'l',g:'b',c:'lvaihe',t:'Viettelyn portaat',l:'Viettely etenee portaittain, ja jokaisella askeleella katsot, onko hän mukana. Jos ei ole, palaat edelliselle portaalle tai pysähdyt.',okL:'Portaat',okC:'fa',ok:['Flirtti: katse, hymy ja leikillinen juttu','Treffit: kahdenkeskinen aika ja syvempi keskustelu','Kosketus: käsi, käsivarsi, istuminen lähekkäin','Suudelma: kysyen tai selvän molemminpuolisen merkin jälkeen','Kutsu: ehdotus jatkaa iltaa, josta on helppo kieltäytyä'],v:'Jokainen porras on hyvä paikka lopettaa ilta. Seuraava kerta tulee, jos on tullakseen.',k:'vaiheet portaat eteneminen edetä'},
+{id:'L10',m:'l',g:'b',c:'lvaihe',t:'Merkit, että hän on mukana',r:'g',l:'Molemminpuolisuus näkyy siinä, että hänkin tekee aloitteita.',okL:'Hyviä merkkejä',ok:['Hän hakee itse läheisyyttä: nojaa lähemmäs tai koskettaa','Hän vastaa kosketukseen tai suudelmaan innostuneesti','Hän sanoo sen: ”Jäisitkö vielä?”','Hänen kehonsa on rento ja katse pysyy'],v:'',k:'merkit signaalit haluaa'},
+{id:'L11',m:'l',g:'b',c:'lvaihe',t:'Merkit pysähtyä',r:'r',l:'Nämä merkit tarkoittavat, että hidastat tai lopetat, vaikka hän ei sanoisi mitään.',noL:'Pysähdy, jos',no:['Hän jäykistyy, vetäytyy tai kääntää päänsä','Hän vaihtaa puheenaihetta tai vilkuilee kelloa','Hän on hiljainen tai poissaoleva','Hän on humalassa','Hän sanoo ”en tiedä” tai ”ehkä”'],v:'Epäröinti ei ole kutsu taivutteluun vaan merkki pysähtyä.',k:'pysähtyä merkit epäröinti'},
+
+{id:'L12',m:'l',g:'b',c:'ltref',t:'Viettelevät treffit',r:'g',l:'Hyvä treffipaikka antaa tilaa puhua, istua lähekkäin ja jatkaa iltaa luontevasti.',ok:['Tunnelmallinen ravintola tai viinibaari','Konsertti, teatteri tai jazzklubi','Iltakävely rannassa tai vanhassa kaupungissa','Tanssit, joissa kosketus syntyy luontevasti'],no:['Meluisa paikka, jossa toista ei kuule','Ohjelma, joka vie kaiken huomion'],v:'',k:'treffit ravintola illallinen paikka'},
+{id:'L13',m:'l',g:'b',c:'ltref',t:'Toiset ja kolmannet treffit',l:'Ensimmäinen kerta kertoo, onko kemiaa. Seuraavilla kerroilla jännite saa kasvaa.',ok:['Palaa asiaan, jonka hän kertoi viimeksi','Ehdota jotain, mikä liittyy hänen kiinnostuksiinsa','Ruoanlaitto yhdessä, kun luottamus on syntynyt'],no:['Saman kaavan toistaminen','Paine siitä, että nyt pitäisi tapahtua jotain'],v:'',k:'treffit toiset kolmannet'},
+{id:'L14',m:'l',g:'b',c:'ltref',t:'Keskustelu, joka viettelee',l:'Syvempi keskustelu luo läheisyyttä nopeammin kuin mikään repliikki.',ok:['Kysy unelmista, muistoista ja siitä, mikä saa hänet innostumaan','Kerro itsestäsi jotain aitoa','Kuuntele niin, että hän huomaa sen'],no:['Entisten kumppanien ruotiminen','Seksuaaliset vihjaukset liian aikaisin'],v:'',k:'keskustelu puhe'},
+{id:'L15',m:'l',g:'b',c:'ltref',t:'Alkoholi treffeillä',r:'y',l:'Lasi viiniä voi rentouttaa, mutta viettely ja humala eivät kuulu yhteen. Humalaisen suostumukseen ei voi luottaa, eikä siitä jää hyvää muistoa.',ok:['Yksi tai kaksi lasia ruoan kanssa','Vesi pöytään'],no:['Juomien tilaaminen hänelle yhä uudestaan','Eteneminen, kun jompikumpi on humalassa'],v:'Jos epäröit, onko hän liian humalassa, hän on.',k:'alkoholi humala viini'},
+
+{id:'L16',m:'l',g:'b',c:'lkos',t:'Ensimmäinen kosketus',l:'Ensimmäinen kosketus on kysymys ilman sanoja. Vastaus näkyy siinä, mitä hän tekee seuraavaksi.',ok:['Kevyt kosketus käsivarteen tai käteen keskustelun lomassa','Käsi selän yläosaan ovesta kulkiessa','Käden ojentaminen ja hänen vastauksensa odottaminen'],no:['Kosketus intiimeihin kohtiin','Uusi yritys, kun hän vetäytyi'],v:'Jos hän koskettaa takaisin, olette samalla aaltopituudella.',k:'kosketus koskettaa käsi'},
+{id:'L17',m:'l',g:'b',c:'lkos',t:'Ensimmäinen suudelma',l:'Ensimmäinen suudelma muistetaan pitkään. Se syntyy hetkestä, jonka molemmat tunnistavat.',ok:['Hiljainen hetki, katse ja hymy','Kysy: ”Saanko suudella sinua?”','Lähesty hitaasti ja anna hänen tulla vastaan'],no:['Yllätyssuudelma ilman merkkejä','Kiihkeys heti alussa'],v:'Kuiskaten kysyminen on yksi romanttisimmista asioista, joita voit tehdä.',k:'suudelma suukko suudella pussata'},
+{id:'L18',m:'l',g:'b',c:'lkos',t:'Suudelman jälkeen',l:'Suudelma ei ole lupa edetä. Siitä voi jatkaa, tai sen voi jättää illan kohokohdaksi.',ok:['Hymy ja hetken viipyminen','Hänen reaktionsa lukeminen ennen mitään muuta'],no:['Kiirehtiminen eteenpäin','Loukkaantuminen, jos hän haluaa lopettaa illan siihen'],v:'',k:'suudelma jälkeen'},
+{id:'L19',m:'l',g:'b',c:'lkos',t:'Kehonkieli',l:'Kun läheisyys kasvaa, keho kertoo enemmän kuin sanat.',okL:'Kutsuvat merkit',ok:['Hän kääntyy sinuun koko kehollaan','Hän peilaa liikkeitäsi','Hän koskettaa hiuksiaan, kättäsi tai kasvojasi'],noL:'Torjuvat merkit',no:['Kädet puuskassa ja keho poispäin','Lyhyet katseet ja ympärille vilkuilu'],v:'',k:'kehonkieli keho merkit'},
+
+{id:'L20',m:'l',g:'b',c:'lkutsu',t:'Kotiin kutsuminen',r:'y',l:'Hyvästä kutsusta on helppo kieltäytyä ilman kenenkään mielipahaa.',ok:['”Tuletko vielä teelle? Ihan rauhassa, jos haluat mennä kotiin.”','Kutsu vasta, kun hän on itse näyttänyt haluavansa jatkaa','Konkreettinen syy: levy, kirja tai jälkiruoka'],no:['Painostus tai toistuva kysely','Kutsu tuntemattomalle ensitreffeillä','Kyyti ehtona'],v:'',k:'kotiin kutsu kutsua koti teelle'},
+{id:'L21',m:'l',g:'b',c:'lkutsu',t:'Kotona',l:'Kahden kesken kotona jännite kasvaa, ja siksi kärsivällisyys on nyt tärkeämpää kuin koskaan.',ok:['Tarjoa juotavaa, laita musiikkia ja istukaa sohvalle','Anna hänen valita, kuinka lähelle hän istuu','Kysy ennen jokaista uutta askelta'],no:['Suora ohjaus makuuhuoneeseen','Oletus, että kotiin tuleminen tarkoitti kyllä kaikkeen'],v:'Kotiin tuleminen ei ole suostumus mihinkään muuhun.',k:'koti kotona sohva'},
+{id:'L22',m:'l',g:'b',c:'lkutsu',t:'Makuuhuoneen ovella',l:'Tähän opas päättyy. Ovella kysytään vielä kerran, ja vastausta kunnioitetaan.',ok:['”Haluatko jäädä yöksi?”','”Haluatko, että jatketaan?”','Ehkäisy ja suojaus mietittynä etukäteen, aikuisen tapaan'],no:['Jatkaminen, jos vastaus on epävarma','Kerran saadun kyllän pitäminen pysyvänä'],v:'Kumpikin voi muuttaa mieltään milloin tahansa, myös ovella tai sen jälkeen.',k:'makuuhuone ovella yö yöksi ehkäisy'},
+{id:'L23',m:'l',g:'b',c:'lkutsu',t:'Kun hän haluaa lähteä',l:'Ilta voi päättyä kesken kaiken, ja se on täysin kunnossa. Tapa, jolla hoidat hetken, ratkaisee, tuleeko seuraavaa kertaa.',ok:['”Kiitos ihanasta illasta.”','Varmista, että hän pääsee kotiin turvallisesti','Viesti seuraavana päivänä'],no:['Mielipahan näyttäminen tai syyllistäminen','Ylipuhuminen jäämään'],v:'',k:'lähteä lähtee kotiin'},
+
+{id:'L24',m:'l',g:'b',c:'lpuhe',t:'Sanat, jotka viettelevät',l:'Viettelevä puhe on henkilökohtaista ja kiireetöntä. Se kertoo, mitä hänessä huomaat.',ok:['”En ole pitkään aikaan nauttinut illasta näin paljon.”','”Pidän tavastasi katsoa minua.”','”Olen odottanut tätä hetkeä koko illan.”'],no:['Valmiit repliikit','Liian suorat seksuaaliset kommentit alkuvaiheessa'],v:'',k:'sanat kehu repliikki mitä sanoa'},
+{id:'L25',m:'l',g:'b',c:'lpuhe',t:'Toiveista ja rajoista puhuminen',l:'Kun suhde syvenee, puhe toiveista ja rajoista lisää luottamusta ja tekee läheisyydestä parempaa.',ok:['Puhukaa rauhallisessa hetkessä, ei kesken tilanteen','”Mistä sinä pidät?” ja ”Mikä ei tunnu hyvältä?”','Kuuntele ilman arvostelua'],no:['Painostus kokeilemaan asioita','Toisen toiveiden vähättely'],v:'',k:'toiveet rajat puhuminen'},
+{id:'L26',m:'l',g:'b',c:'lpuhe',t:'Viestit treffien välillä',l:'Viestit pitävät jännitteen yllä, kun ne ovat lämpimiä ja vähän leikillisiä.',ok:['”Ajattelin eilistä iltaa ja hymyilin.”','”Milloin nähdään taas?”'],no:['Pyytämättömät intiimit kuvat: ne ovat ahdistelua','Toistuvat viestit, kun hän ei vastaa'],v:'',k:'viestit viesti kuvat whatsapp'},
+
+{id:'L27',m:'l',g:'b',c:'lpari',t:'Viettely pitkässä suhteessa',l:'Pitkässä suhteessa viettely on sitä, että kumppani tuntee itsensä yhä halutuksi. Se syntyy arjessa eikä vain merkkipäivinä.',ok:['Kehu, joka kertoo, että näet hänet yhä','Halaus takaapäin keittiössä ja suukko ohimennen','Säännölliset treffit kalenterissa'],no:['Läheisyyden hakeminen vain makuuhuoneessa','Pisteiden laskeminen'],v:'',k:'parisuhde kumppani puoliso avioliitto pitkä suhde'},
+{id:'L28',m:'l',g:'m',c:'lpari',t:'Vaimosi viettely',l:'Monelle halu herää huomiosta, levosta ja tunteesta, että häntä arvostetaan. Kysy häneltä, mikä hänelle toimii.',ok:['Kiitä asioista, joita hän tekee','Ota illan järjestelyt hoitaaksesi alusta loppuun','Kehu ulkonäköä niin kuin ensitreffeillä'],no:['Viettelyn aloittaminen vasta sängyssä'],v:'',k:'vaimo puoliso kumppani'},
+{id:'L29',m:'l',g:'n',c:'lpari',t:'Miehesi viettely',l:'Monelle on tärkeää tuntea itsensä halutuksi ja arvostetuksi. Kysy häneltä, mikä hänelle toimii.',ok:['Tee aloite itse','Kehu häntä ääneen','Viesti päivällä: ”Odotan iltaa.”'],no:['Vertailu muihin miehiin'],v:'',k:'mies aviomies puoliso kumppani'},
+{id:'L30',m:'l',g:'b',c:'lpari',t:'Kun arki painaa',l:'Väsymys, lapset ja huolet vievät halun helposti. Silloin viettely alkaa kuorman keventämisestä.',ok:['Hoida asia, joka on hänen listallaan','Lapset hoitoon ja ilta kahdestaan','Kuuntele ilman ratkaisuja'],no:['Läheisyyden vaatiminen väsyneeltä','Loukkaantuminen kieltävästä vastauksesta'],v:'Monelle paras alkusoitto on tunne siitä, että arki jaetaan.',k:'arki väsymys lapset lapsiperhe'},
+{id:'L31',m:'l',g:'b',c:'lpari',t:'Erilaiset halut',l:'On tavallista, että kumppaneilla on eri määrä halua. Siitä kannattaa puhua syyllistämättä.',ok:['Puhukaa rauhallisessa hetkessä','Etsikää yhdessä, mikä tuo läheisyyttä molemmille'],no:['Painostus tai mökötys','Vertailu muihin'],v:'Jos asia hiertää pitkään, pariterapeutti voi auttaa.',k:'halu erilaiset halut seksuaalinen halu'},
+{id:'L32',m:'l',g:'b',c:'lpari',t:'Yllätysilta kotona',r:'g',l:'Kotona järjestetty ilta voi olla yhtä viettelevä kuin hotelli.',ok:['Kynttilät, hyvä ruoka ja hänen lempimusiikkinsa','Kylpy tai sauna valmiina','Kirje tai muisto ensitapaamisesta'],no:['Yllätys, joka teettää hänelle lisää työtä'],v:'',k:'yllätys ilta kotona sauna'},
+{id:'L33',m:'l',g:'b',c:'lpari',t:'Hotelliyö tai matka',r:'g',l:'Uusi ympäristö tuo uutuuden tunteen, joka arjessa helposti katoaa.',ok:['Yö kaupunkihotellissa ilman lapsia','Kylpyläviikonloppu tai mökki kahdestaan','Paluu paikkaan, jossa tapasitte'],no:['Ohjelma, joka täyttää koko ajan'],v:'',k:'hotelli matka kylpylä mökki'},
+
+{id:'L34',m:'l',g:'b',c:'ljuhla',t:'Ystävänpäivä',r:'g',l:'Ystävänpäivä on hyvä tekosyy romanttiseen iltaan, kun suhde on jo olemassa.',ok:['Illallinen kotona tai ravintolassa','Kirje, jossa kerrot, mitä hänessä rakastat'],no:['Liian suuri ele tuoreelle tuttavuudelle'],v:'',k:'ystävänpäivä valentine'},
+{id:'L35',m:'l',g:'b',c:'ljuhla',t:'Uudenvuoden yö',r:'y',l:'Keskiyö on romanttinen, mutta juhlinta ja kuohuviini heikentävät tilannetajua.',ok:['Suudelma keskiyöllä, kun se on molempien toive','Ilotulitus kahdestaan'],no:['Eteneminen humalassa','Suudelma kysymättä'],v:'',k:'uusivuosi uudenvuodenaatto uutenavuotena keskiyö'},
+{id:'L36',m:'l',g:'b',c:'ljuhla',t:'Juhannusyö',r:'y',l:'Yötön yö on Suomen romanttisin, mutta juhannuksena juodaan paljon.',ok:['Iltauinti ja sauna kahdestaan selvin päin','Yöllinen soutelu, kun molemmat ovat selviä'],no:['Mökkijuhlien painostava tunnelma'],v:'',k:'juhannus juhannusyö mökki'},
+{id:'L37',m:'l',g:'b',c:'ljuhla',t:'Joulu kahdestaan',r:'g',l:'Jouluna kiire laantuu, ja hiljainen ilta kahdestaan voi olla vuoden lämpimin.',ok:['Kynttilät, glögi ja yhteinen elokuva','Lahja, joka on vain teidän kahden juttu'],v:'',k:'joulu jouluaatto'},
+{id:'L38',m:'l',g:'b',c:'ljuhla',t:'Hääpäivä ja syntymäpäivä',r:'g',l:'Merkkipäivä on paras hetki näyttää, että valitsisit hänet yhä uudestaan.',ok:['Muistaminen ilman muistutusta','Uusinta ensitreffeistä','Puhe tai kirje kahden kesken'],no:['Unohtaminen'],v:'',k:'hääpäivä syntymäpäivä merkkipäivä vuosipäivä'},
+{id:'L39',m:'l',g:'b',c:'ljuhla',t:'Itsenäisyyspäivän ilta',r:'g',l:'Juhlava pukeutuminen kotona Linnan juhlien aikaan voi olla yllättävän viettelevä ilta kahdestaan.',ok:['Iltapuku ja kravatti kotona','Valssi olohuoneessa'],v:'',k:'itsenäisyyspäivä linnan juhlat'},
+{id:'L40',m:'l',g:'b',c:'ljuhla',t:'Pikkujoulut: ei viettelyä',r:'r',l:'Työkaverin viettely pikkujouluissa on huono ajatus: alkoholi, valta-asemat ja maanantai tekevät siitä riskin kaikille.',ok:['Jos tunne on aito, jatka myöhemmin selvin päin'],no:['Työkaverin vieminen jatkoille humalassa','Esihenkilön ja alaisen viettely'],v:'',k:'pikkujoulut pikkujoulu työkaveri kollega'},
+
+{id:'L41',m:'l',g:'b',c:'lei',t:'Kun hän sanoo ei',l:'Ei tarkoittaa ei silloinkin, kun ilta on ollut ihana ja jännite on tuntunut molemminpuoliselta.',ok:['”Selvä. Tämä oli silti ihana ilta.”','Hidasta tai lopeta heti','Kysy, haluaako hän jäädä vai lähteä'],no:['Taivuttelu, mökötys tai syyllistäminen','Uusi yritys samana iltana'],v:'',k:'ei kieltäytyy torjunta'},
+{id:'L42',m:'l',g:'b',c:'lei',t:'Kun hän haluaa hidastaa',l:'Hidastaminen ei ole torjunta. Moni haluaa tutustua rauhassa ennen kuin läheisyys syvenee.',ok:['”Mennään sinun tahdissasi.”','Seuraavat treffit ilman odotuksia'],no:['Vaatimus tietää, milloin hän on valmis'],v:'',k:'hidastaa hidas tahti'},
+
+/* LAKI */
+{id:'l1',g:'b',m:'kl',c:'laki',t:'Laki lyhyesti',l:'Tarkistettu viranomaislähteistä ja uutisista 21.12.2026. Tämä on yleiskatsaus, ei oikeudellinen neuvo.',okL:'Faktat',okC:'fa',ok:['Raiskauksen määritelmä perustuu 1.1.2023 alkaen suostumukseen: ratkaisevaa on, osallistuuko toinen vapaaehtoisesti (oikeusministeriö).','Seksuaalinen ahdistelu kattaa vuodesta 2023 myös muun kuin koskettelun, esimerkiksi sanat, kuvat ja viestit (Tilastokeskus, Yle).','Seksuaalinen häirintä on tasa-arvolain 7 §:n mukaan kiellettyä syrjintää, ja työnantajan on puututtava siihen.','Seksuaalisen kuvan luvaton levittäminen on oma rikosnimikkeensä vuodesta 2023 (Yle).'],v:'',k:'laki rikos rikoslaki häirintä ahdistelu suostumus raiskaus tasa-arvolaki'}
+];
+
+const STOP=new Set('miten mita mitä kun jos on ja tai voi voiko saako saa etta että mina minä han hän se ne kanssa pitaa pitää olla olen oon mies nainen miehelle naiselle flirtti flirtin flirttailu flirttailla flirttailen flirttaus flirtata kuinka mika mikä onko ei en sina sinä mun mulle minun hanen hänen hanelle hänelle joku jonkun vai nyt sitten myos myös kuin tehda tehdä teen tilanne tilanteessa jossa joka the'.split(' '));
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9åäöéü\s-]/g,' ').replace(/-/g,' ');
+const stem=w=>w.length<=4?w:w.slice(0,Math.max(4,Math.floor(w.length*.65)));
+CARDS.forEach(c=>{c._t=' '+norm([c.t,c.l,(c.ok||[]).join(' '),(c.no||[]).join(' '),c.v||'',c.k||'',CN[c.c]].join(' '));c._h=' '+norm(c.t+' '+(c.k||''));});
+
+let sex=null,mode='k';
+const list=()=>CARDS.filter(c=>(c.g==='b'||c.g===sex)&&(c.m||'k').includes(mode));
+
+function cardHTML(c){
+  const pill=c.r?`<span class="pill ${c.r}"><i></i>${RL[c.r]}</span>`:'';
+  const ok=(c.ok&&c.ok.length)?`<div class="${c.okC||'ok'}"><h4>${c.okL||'Toimii'}</h4><ul>${c.ok.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
+  const no=(c.no&&c.no.length)?`<div class="no"><h4>${c.noL||'Vältä'}</h4><ul>${c.no.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
+  return `<article class="card" data-id="${c.id}"><header><h3>${c.t}</h3>${pill}</header><p>${c.l}</p>${(ok||no)?`<div class="cols">${ok}${no}</div>`:''}${c.v?`<p class="tip">${c.v}</p>`:''}</article>`;
+}
+
+function renderGuide(){
+  const L=list();
+  const cats=(mode==='l'?LCATS:CATS).filter(([k])=>L.some(c=>c.c===k));
+  $('nav').innerHTML=cats.map(([k,n])=>`<button type="button" data-c="${k}">${n}</button>`).join('');
+  $('guide').innerHTML=cats.map(([k,n])=>`<section class="cat" id="c-${k}"><h2>${n}</h2><div class="grid">${L.filter(c=>c.c===k).map(cardHTML).join('')}</div></section>`).join('');
+}
+
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+function goCard(id){
+  const el=document.querySelector(`#guide [data-id="${id}"]`);
+  if(!el) return;
+  el.scrollIntoView({behavior:smooth(),block:'center'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+}
+
+/* Ajankohtaiset juhlat */
+function nthSun(y,m,n){const d=new Date(y,m,1);return new Date(y,m,1+(7-d.getDay())%7+7*(n-1));}
+function juhannus(y){for(let d=19;d<=25;d++){const x=new Date(y,5,d);if(x.getDay()===5)return x;}return new Date(y,5,19);}
+function events(y){return [
+  ['Ystävänpäivä',new Date(y,1,14),'j4','L34'],['Naistenpäivä',new Date(y,2,8),'j5',''],['Vappuaatto',new Date(y,3,30),'j6',''],
+  ['Äitienpäivä',nthSun(y,4,2),'j12',''],['Juhannusaatto',juhannus(y),'j7','L36'],['Isänpäivä',nthSun(y,10,2),'j12',''],
+  ['Itsenäisyyspäivä',new Date(y,11,6),'j11','L39'],['Jouluaatto',new Date(y,11,24),'j2','L37'],['Uudenvuodenaatto',new Date(y,11,31),'j3','L35']]
+  .map(e=>[e[0],e[1],mode==='l'?e[3]:e[2]]).filter(e=>e[2]);}
+function renderNext(){
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),y=t0.getFullYear();
+  const out=[];
+  if(t0>=new Date(y,10,15)&&t0<=new Date(y,11,20)) out.push(['Pikkujoulukausi','käynnissä',mode==='l'?'L40':'j1']);
+  events(y).concat(events(y+1)).filter(e=>e[1]>=t0).sort((a,b)=>a[1]-b[1]).slice(0,3-out.length).forEach(([n,d,id])=>{
+    const diff=Math.round((d-t0)/864e5);
+    out.push([n,`${d.getDate()}.${d.getMonth()+1}. · ${diff===0?'tänään':diff===1?'huomenna':diff+' pv'}`,id]);
+  });
+  $('next').innerHTML='<span>Lähestyy</span>'+out.map(([n,s,id])=>`<button class="chip" type="button" data-k="${id}"><b>${n}</b><span>${s}</span></button>`).join('');
+}
+
+/* Haku */
+function search(q){
+  const ws=norm(q).split(/\s+/).filter(w=>w.length>1);
+  let sig=ws.filter(w=>!STOP.has(w));
+  if(!sig.length) sig=ws;
+  if(!sig.length) return [];
+  const st=sig.map(stem);
+  return list().map(c=>{let s=0;for(const w of st){if(!c._t.includes(' '+w)) return null;s+=c._h.includes(' '+w)?3:1;}return [s,c];})
+    .filter(Boolean).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+}
+function doSearch(){
+  const q=$('q').value.trim();
+  $('clr').hidden=!q;
+  if(!q){$('results').hidden=true;$('main').hidden=false;if(typeof map!=='undefined'&&map) setTimeout(()=>map.invalidateSize(),0);return;}
+  const r=search(q);
+  $('main').hidden=true;$('results').hidden=false;
+  if(r.length){
+    $('rhead').textContent=`${r.length} ${r.length===1?'osuma':'osumaa'} haulle ”${q}”`;
+    $('rgrid').innerHTML=r.map(cardHTML).join('');
+    $('rgrid').hidden=false;$('rmore').hidden=false;$('none').hidden=true;
+  }else{
+    $('rhead').textContent='';$('rgrid').innerHTML='';
+    $('rgrid').hidden=true;$('rmore').hidden=true;$('none').hidden=false;
+    $('noneq').textContent=q;
+    const o=mode==='l'?'k':'l',was=mode;mode=o;const r2=search(q);mode=was;
+    const a=$('noneAlt');a.hidden=!r2.length;
+    if(r2.length){a.textContent=`Näytä ${r2.length} ${r2.length===1?'osuma':'osumaa'} ${o==='l'?'Liekki':'Kipinä'}-tasolta`;a.dataset.h=(sex==='m'?'mies':'nainen')+(o==='l'?'-liekki':'');}
+  }
+}
+function clearSearch(){$('q').value='';doSearch();$('q').focus();}
+
+/* Tilannetutka */
+const QK=[
+  {id:'q1',k:'r',t:'Onko hän alaikäinen, tai epäiletkö sitä?',w:'hän voi olla alaikäinen'},
+  {id:'q2',k:'r',t:'Oletko hänen esihenkilönsä, opettajansa, hoitajansa tai muuten valta-asemassa?',w:'olet valta-asemassa'},
+  {id:'q3',k:'r',t:'Onko hän sanonut ei tai vetäytynyt?',w:'hän on jo kieltäytynyt'},
+  {id:'q4',k:'r',t:'Onko hän selvästi humalassa?',w:'hän on humalassa'},
+  {id:'q5',k:'r',t:'Tiedätkö hänen olevan varattu?',w:'hän on varattu'},
+  {id:'q6',k:'r',t:'Onko hän surun tai järkytyksen keskellä?',w:'hän käy läpi vaikeaa hetkeä'},
+  {id:'q7',k:'y',t:'Onko hän töissä tai asiakaspalvelutehtävässä?',w:'hän on töissä'},
+  {id:'q8',k:'y',t:'Onko hänen vaikea poistua tilanteesta, esimerkiksi bussissa, hississä tai syrjäisessä paikassa?',w:'hänen on vaikea poistua'},
+  {id:'q9',k:'y',t:'Oletteko työkavereita?',w:'olette työkavereita'},
+  {id:'q10',k:'y',t:'Oletko itse juonut enemmän kuin pari?',w:'olet itse juonut'},
+  {id:'q11',k:'g',t:'Onko hän vastannut katseeseen tai hymyyn?',d:1},
+  {id:'q12',k:'g',t:'Kysyykö hän sinulta jotain takaisin?'},
+  {id:'q13',k:'g',t:'Onko tilanne sosiaalinen, kuten juhlat, harrastus tai tanssit?',d:1}
+];
+const QL=[
+  {id:'lq1',k:'r',t:'Onko jompikumpi humalassa?',w:'humalaisen suostumukseen ei voi luottaa'},
+  {id:'lq2',k:'r',t:'Onko hän sanonut ei, vetäytynyt tai jäykistynyt?',w:'hän on jo näyttänyt, ettei halua'},
+  {id:'lq3',k:'r',t:'Onko hän epäröinyt tai sanonut ”en tiedä”?',w:'hän epäröi'},
+  {id:'lq4',k:'r',t:'Onko hän varattu toiselle, tai oletko sinä?',w:'jompikumpi on varattu'},
+  {id:'lq5',k:'r',t:'Oletko hänen esihenkilönsä tai muuten valta-asemassa?',w:'olet valta-asemassa'},
+  {id:'lq6',k:'y',t:'Oletteko tavanneet vasta kerran tai pari?',w:'tunnette vasta vähän'},
+  {id:'lq7',k:'y',t:'Onko hänen kotimatkansa tai yöpaikkansa sinun varassasi?',w:'hän on tänä iltana sinun varassasi'},
+  {id:'lq8',k:'y',t:'Onko hän väsynyt, stressaantunut tai huolissaan?',w:'hän on väsynyt tai huolissaan'},
+  {id:'lq9',k:'y',t:'Oletko epävarma, haluaako hän?',w:'et ole varma hänen halustaan'},
+  {id:'lq10',k:'g',t:'Hakeeko hän itse läheisyyttä?',d:1},
+  {id:'lq11',k:'g',t:'Vastaako hän kosketukseen tai suudelmaan innostuneesti?'},
+  {id:'lq12',k:'g',t:'Onko hän sanonut haluavansa jatkaa?',d:1},
+  {id:'lq13',k:'g',t:'Onko teillä aikaa ja rauha ilman kiirettä tai häiriöitä?'}
+];
+const GRPK=[['r','Pysäyttävät tekijät','Yksikin kyllä tarkoittaa punaista.'],['y','Varoitusmerkit','Nämä vaativat varovaisuutta.'],['g','Hyvät merkit','Vihreään tarvitaan vähintään kaksi.']];
+const GRPL=[['r','Pysäyttävät tekijät','Yksikin kyllä tarkoittaa: pysähdy.'],['y','Hidasta','Nämä vaativat kärsivällisyyttä ja kysymistä.'],['g','Molemminpuolisuuden merkit','Vihreään tarvitaan vähintään kaksi.']];
+const grpHTML=(Q,G)=>G.map(([k,n,p])=>`<div class="grp ${k}"><h3>${n}</h3><p>${p}</p>${Q.filter(q=>q.k===k).map(q=>`<label class="q" for="${q.id}"><span>${q.t}</span><input type="checkbox" id="${q.id}"${q.d?' checked':''}></label>`).join('')}</div>`).join('');
+$('qs').innerHTML=`<div class="K">${grpHTML(QK,GRPK)}</div><div class="L">${grpHTML(QL,GRPL)}</div>`;
+const joinFi=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ja '+a[a.length-1];
+function tutka(){
+  const Q=mode==='l'?QL:QK;
+  const on=Q.filter(q=>$(q.id).checked);
+  const R=on.filter(q=>q.k==='r'),Y=on.filter(q=>q.k==='y'),G=on.filter(q=>q.k==='g');
+  let s,t,x;
+  if(mode==='l'){
+    if(R.length){s='r';t='Pysähdy';x=`Nyt ei edetä, koska ${joinFi(R.map(q=>q.w))}. Lopeta ilta lämpimästi tai jatka ystävinä.`;}
+    else if(Y.length){s='y';t='Hidasta ja kysy';x=`Etene hitaasti, koska ${joinFi(Y.map(q=>q.w))}. Kysy suoraan, mitä hän haluaa, ja hyväksy vastaus.`;}
+    else if(G.length>=2){s='g';t='Hetki on hyvä';x='Molemminpuolisuus näkyy. Etene silti askel kerrallaan ja kysy ennen jokaista uutta askelta: ”Haluatko, että jatketaan?”';}
+    else{s='y';t='Odota merkkiä';x='Molemminpuolisuuden merkkejä ei vielä näy. Pysy edellisellä portaalla ja anna hänen näyttää suunta.';}
+  }
+  else if(R.length){s='r';t='Ei nyt';x=`Flirtti ei sovi tähän tilanteeseen, koska ${joinFi(R.map(q=>q.w))}. Ole ystävällinen ja anna asian olla.`;}
+  else if(Y.length){s='y';t='Harkiten';x=`Pidä juttu ystävällisenä ja kevyenä, koska ${joinFi(Y.map(q=>q.w))}. Jos hän vastaa samalla mitalla, etene hitaasti ja anna aina helppo tapa lopettaa.`;}
+  else if(G.length>=2){s='g';t='Hyvä hetki';x='Kevyt flirtti sopii. Pidä se leikkisänä, kuuntele ja anna hänelle helppo tapa jatkaa tai lopettaa.';}
+  else{s='y';t='Odota merkkiä';x='Estettä ei ole, mutta merkkejäkään ei vielä näy. Aloita tavallisella jutulla ja katso, vastaako hän.';}
+  document.querySelectorAll('.lamp i').forEach(i=>i.classList.toggle('on',i.classList.contains(s)));
+  $('tT').textContent=t;$('tX').textContent=x;
+  $('tT').style.color=`var(--${s})`;
+}
+
+/* Promptigeneraattori */
+function build(){
+  const v=id=>$(id).value,txt=v('pgText').trim(),age=v('pgAge');
+  const gl=$('pgGoal').selectedOptions[0],isL=(gl&&gl.parentElement&&gl.parentElement.label==='Viettely')||mode==='l';
+  const L=[isL?'Toimi lämpimänä, tilannetajuisena ja kunnioittavana deitti- ja parisuhdevalmentajana. Aiheena on viettely aikuisten kesken molemminpuolisen halun ja suostumuksen pohjalta. Pidä ohjeet tyylikkäinä, ei eksplisiittistä sisältöä.':'Toimi tilannetajuisena, lämpimänä ja kunnioittavana viestintävalmentajana. Aiheena on flirttailu aikuisten kesken.','',
+    `Olen ${v('pgSex').toLowerCase()}${age?`, ikäni on ${age}`:''}.`,
+    `Tilanne tai paikka: ${v('pgPlace')}.`,`Hän on minulle: ${v('pgRel')}.`,`Tavoitteeni: ${v('pgGoal')}.`,`Toivottu tyyli: ${v('pgStyle')}.`];
+  if(txt) L.push('',`Tilanne tarkemmin: ${txt}`);
+  L.push('','Toivon vastaukseksi:',isL?'1. Arvion, sopiiko eteneminen tähän tilanteeseen (vihreä, keltainen tai punainen) ja miksi.':'1. Arvion, sopiiko flirtti tähän tilanteeseen (vihreä, keltainen tai punainen) ja miksi.','2. 3–5 konkreettista ja luontevaa ehdotusta suomeksi: mitä sanoa tai tehdä.','3. Mitä kannattaa välttää.',isL?'4. Miten luen hänen haluaan, kysyn luontevasti ja hidastan tai perään tyylikkäästi.':'4. Miten luen hänen reaktiotaan ja perääntyn tyylikkäästi, jos hän ei ole kiinnostunut.','','Pidä sävy positiivisena ja aikuisena. Jos tieto ei riitä, kysy ensin tarkentavia kysymyksiä.');
+  $('pgOut').textContent=L.join('\n');
+}
+function openPG(q){
+  $('pgSex').value=sex==='n'?'Nainen':'Mies';
+  const go=$('pgGoal').selectedOptions[0],inL=!!(go&&go.parentElement&&go.parentElement.label==='Viettely');
+  if(inL!==(mode==='l')) $('pgGoal').value=mode==='l'?'edetä treffeistä läheisemmäksi':'tutustua';
+  if(q) $('pgText').value=q;
+  $('pgMsg').textContent='';
+  build();
+  const d=$('pg');
+  if(d.showModal){try{d.showModal();}catch(e){d.setAttribute('open','');}}else d.setAttribute('open','');
+}
+function closePG(){const d=$('pg');if(d.close) d.close();else d.removeAttribute('open');}
+
+
+/* Treffikartta */
+const TM={walk:{n:'Kävellen',km:5,v:4.5,f:1.3,g:'walking'},bike:{n:'Pyörällä',km:10,v:15,f:1.3,g:'bicycling'},ebike:{n:'Sähköpyörällä',km:25,v:21,f:1.3,g:'bicycling'},car:{n:'Autolla',km:125,v:70,f:1.25,g:'driving'}};
+const TORDER=['walk','bike','ebike','car'];
+const CAT={
+  cafe:{q:['["amenity"="cafe"]'],m:t=>t.amenity==='cafe'},
+  rest:{q:['["amenity"="restaurant"]'],m:t=>t.amenity==='restaurant'},
+  bar:{q:['["amenity"="bar"]','["amenity"="pub"]'],m:t=>t.amenity==='bar'||t.amenity==='pub'},
+  ice:{q:['["amenity"="ice_cream"]'],m:t=>t.amenity==='ice_cream'},
+  park:{q:['["leisure"="park"]'],m:t=>t.leisure==='park'},
+  beach:{q:['["leisure"="beach_resort"]','["leisure"="bathing_place"]','["natural"="beach"]'],m:t=>t.leisure==='beach_resort'||t.leisure==='bathing_place'||t.natural==='beach'},
+  view:{q:['["tourism"="viewpoint"]','["man_made"="tower"]["tower:type"="observation"]'],m:t=>t.tourism==='viewpoint'||(t.man_made==='tower'&&t['tower:type']==='observation')},
+  bird:{q:['["leisure"="bird_hide"]'],m:t=>t.leisure==='bird_hide'},
+  museum:{q:['["tourism"="museum"]','["tourism"="gallery"]'],m:t=>t.tourism==='museum'||t.tourism==='gallery'},
+  culture:{q:['["amenity"="theatre"]','["amenity"="arts_centre"]','["amenity"="music_venue"]'],m:t=>['theatre','arts_centre','music_venue'].includes(t.amenity)},
+  cinema:{q:['["amenity"="cinema"]'],m:t=>t.amenity==='cinema'},
+  picnic:{q:['["tourism"="picnic_site"]','["leisure"="firepit"]','["amenity"="bbq"]'],m:t=>t.tourism==='picnic_site'||t.leisure==='firepit'||t.amenity==='bbq'},
+  laavu:{q:['["amenity"="shelter"]["shelter_type"="lean_to"]','["tourism"="wilderness_hut"]'],m:t=>(t.amenity==='shelter'&&t.shelter_type==='lean_to')||t.tourism==='wilderness_hut'},
+  dance:{q:['["leisure"="dance"]'],m:t=>t.leisure==='dance'},
+  sauna:{q:['["leisure"="sauna"]','["amenity"="public_bath"]'],m:t=>t.leisure==='sauna'||t.amenity==='public_bath'},
+  spa:{q:['["leisure"="water_park"]','["amenity"="public_bath"]'],m:t=>t.leisure==='water_park'||t.amenity==='public_bath'},
+  manor:{q:['["historic"="manor"]','["historic"="castle"]'],m:t=>t.historic==='manor'||t.historic==='castle'},
+  lighthouse:{q:['["man_made"="lighthouse"]'],m:t=>t.man_made==='lighthouse'},
+  nature:{q:['["boundary"="national_park"]','["leisure"="nature_reserve"]["name"]'],m:t=>t.boundary==='national_park'||t.leisure==='nature_reserve'},
+  winery:{q:['["craft"="winery"]','["craft"="brewery"]'],m:t=>t.craft==='winery'||t.craft==='brewery'},
+  hotel:{q:['["tourism"="hotel"]'],m:t=>t.tourism==='hotel'},
+  fun:{q:['["leisure"="miniature_golf"]','["leisure"="bowling_alley"]'],m:t=>t.leisure==='miniature_golf'||t.leisure==='bowling_alley'},
+  attraction:{q:['["tourism"="attraction"]'],m:t=>t.tourism==='attraction'}
+};
+const LBL={amenity:{cafe:'Kahvila',restaurant:'Ravintola',bar:'Baari',pub:'Pubi',ice_cream:'Jäätelöbaari',theatre:'Teatteri',arts_centre:'Kulttuuritalo',music_venue:'Konserttipaikka',cinema:'Elokuvateatteri',bbq:'Grillipaikka',public_bath:'Kylpylä tai sauna'},
+  tourism:{viewpoint:'Näköalapaikka',museum:'Museo',gallery:'Galleria',picnic_site:'Piknikpaikka',hotel:'Hotelli',attraction:'Nähtävyys',wilderness_hut:'Kota tai autiotupa'},
+  leisure:{park:'Puisto',beach_resort:'Uimaranta',bathing_place:'Uimapaikka',bird_hide:'Lintutorni',firepit:'Nuotiopaikka',dance:'Tanssilava',sauna:'Sauna',water_park:'Kylpylä tai vesipuisto',miniature_golf:'Minigolf',bowling_alley:'Keilahalli',nature_reserve:'Luonnonsuojelualue'},
+  natural:{beach:'Ranta'},man_made:{lighthouse:'Majakka'},historic:{manor:'Kartano',castle:'Linna'},boundary:{national_park:'Kansallispuisto'},craft:{winery:'Viinitila',brewery:'Panimo'}};
+function tagLabel(t){
+  if(t.man_made==='tower'&&t['tower:type']==='observation') return 'Näkötorni';
+  if(t.amenity==='shelter') return t.shelter_type==='lean_to'?'Laavu':'';
+  for(const k in LBL){const v=t[k];if(v&&LBL[k][v]) return LBL[k][v];}
+  return '';
+}
+const IDEAS={
+  walk:[
+    {t:'Kahvila ja iltakävely',c:['cafe'],d:'Aloittakaa kahvilla ja jatkakaa kävellen. Liikkeessä juttu kulkee helpommin kuin pöydän ääressä.'},
+    {t:'Auringonlasku rannassa',c:['beach','view'],d:'Katsokaa auringonlaskun aika etukäteen ja olkaa paikalla vähän ennen. Viltti ja termospullo tekevät hetkestä muistettavan.'},
+    {t:'Jäätelökävely',c:['ice'],d:'Kevyt ja leikkisä idea, joka sopii hyvin ensitapaamiseen.'},
+    {t:'Museo tai galleria',c:['museum'],d:'Taide antaa valmiin puheenaiheen. Kysy, mikä teos jäi hänen mieleensä.'},
+    {t:'Illallinen',c:['rest'],d:'Varaa pöytä ikkunan vierestä ja kysy etukäteen, mitä hän ei syö.'},
+    {t:'Elokuvat ja jälkipuinti',c:['cinema'],d:'Elokuva on helppo aloitus, mutta varsinaiset treffit ovat kahvilla jälkeenpäin.'},
+    {t:'Teatteri tai konsertti',c:['culture'],d:'Elävä esitys virittää tunnelman. Varaa paikat vierekkäin ja jätä aikaa keskustelulle.'},
+    {t:'Viinibaari tai pubi',c:['bar'],m:'l',d:'Rauhallinen ilta ja yksi lasi riittävät. Valitse paikka, jossa kuulette toisenne.'}
+  ],
+  bike:[
+    {t:'Eväsretki',c:['picnic','park'],d:'Pakatkaa eväät yhdessä ja pyöräilkää piknikpaikalle. Tarkista metsäpalovaroitus ennen nuotiota.'},
+    {t:'Uimaranta',c:['beach'],d:'Kesäpäivän klassikko: uinti, pyyhe nurmelle ja juttua auringossa.'},
+    {t:'Näköalapaikka tai lintutorni',c:['view','bird'],d:'Hiljainen katselu yhdessä luo läheisyyttä ilman sanoja.'},
+    {t:'Minigolf tai keilailu',c:['fun'],d:'Pieni kilpailu ja paljon naurua. Hyvä valinta, jos ensitreffit jännittävät.'},
+    {t:'Kahvila matkan päässä',c:['cafe'],d:'Valitse kahvila, joka on hänelle uusi. Matka on puolet treffeistä.'}
+  ],
+  ebike:[
+    {t:'Laavu ja nuotio',c:['laavu','picnic'],d:'Makkaraa, nokipannukahvit ja hiljaisuus. Tarkista metsäpalovaroitus ja ota kuivat sytykkeet mukaan.'},
+    {t:'Kartano tai linna',c:['manor'],d:'Historiallinen miljöö tekee tavallisesta kahvihetkestä juhlavan.'},
+    {t:'Tanssilava',c:['dance'],d:'Lavakausi on kesällä. Tarkista tanssi-illat lavan omilta sivuilta.'},
+    {t:'Yleinen sauna',c:['sauna'],d:'Suomalaisin treffi: löylyt, uinti ja kylmä juoma kuistilla. Tarkista paikan käytännöt, esimerkiksi uima-asut, etukäteen.'},
+    {t:'Luontoretki',c:['nature'],d:'Merkitty reitti, eväät ja koko päivä aikaa. Sähköpyörällä pääsee kauemmas hikoilematta.'}
+  ],
+  car:[
+    {t:'Majakka ja meri',c:['lighthouse','view'],d:'Ajakaa merelle auringonlaskuun. Viltti, termospullo ja tuuli hiuksissa.'},
+    {t:'Kartano- tai linnapäivä',c:['manor'],d:'Opastettu kierros, puutarha ja kahvila: koko päivän ohjelma valmiina.'},
+    {t:'Kansallispuisto',c:['nature'],d:'Kevyt patikka, eväät ja auringonlasku kotimatkalla.'},
+    {t:'Tanssilava kauempana',c:['dance'],d:'Uusi lava tuo uudet kasvot ja uuden tunnelman.'},
+    {t:'Viinitila tai pienpanimo',c:['winery'],d:'Maistelua ja tarinoita tekijöiltä. Sopikaa kuski etukäteen tai yöpykää lähellä.'},
+    {t:'Kylpylä',c:['spa'],m:'l',d:'Lämmin vesi ja kiireetön päivä kahdestaan.'},
+    {t:'Hotelliyö',c:['hotel'],m:'l',d:'Uusi kaupunki ja yö ilman arjen ääniä. Varaa samaksi illaksi pöytä ravintolasta.'},
+    {t:'Teatteri toisessa kaupungissa',c:['culture'],d:'Esitys, illallinen ja kotimatka keskustellen.'}
+  ]
+};
+const PLANS={
+  walk:()=>({t:'Kävelytreffit',s:[['Kahvi',['cafe']],['Kävely',['park','beach','view']],['Jälkiruoka',['ice','rest']]]}),
+  bike:()=>({t:'Pyöräretki eväillä',s:[['Lähtökahvit',['cafe']],['Maisema',['view','bird','beach']],['Eväät',['picnic','laavu']]]}),
+  ebike:()=>({t:'Sähköpyörällä maalle',s:[['Kahvila tai kartano',['cafe','manor']],['Luonto',['laavu','picnic','view']],['Uinti tai löylyt',['beach','sauna']]]}),
+  car:()=>({t:'Päiväretki',s:[['Maisema',['lighthouse','view','nature']],['Illallinen',['rest']],mode==='l'?['Yö',['hotel']]:['Iltakahvit',['cafe']]]})
+};
+const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','rest'],['syöm','rest'],['baari','bar'],['pubi','bar'],['jääte','ice'],['puist','park'],['ranta','beach'],['uima','beach'],['näköal','view'],['näkötorn','view'],['torni','view'],['lintu','bird'],['museo','museum'],['galler','museum'],['taide','museum'],['teatter','culture'],['konsert','culture'],['kulttuur','culture'],['elokuv','cinema'],['leffa','cinema'],['kino','cinema'],['piknik','picnic'],['eväs','picnic'],['nuotio','picnic'],['grilli','picnic'],['laavu','laavu'],['kota','laavu'],['tanssi','dance'],['lava','dance'],['sauna','sauna'],['löyly','sauna'],['kylpyl','spa'],['vesipuist','spa'],['kartano','manor'],['linna','manor'],['majak','lighthouse'],['kansallispuist','nature'],['luonto','nature'],['suojelu','nature'],['retkeil','nature'],['viini','winery'],['panimo','winery'],['olut','winery'],['hotel','hotel'],['yöpy','hotel'],['majoit','hotel'],['minigolf','fun'],['keila','fun'],['nähtäv','attraction']];
+const OVER=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const NOTE_OFF='Karttapohja ei lataudu tässä näkymässä, esimerkiksi Clauden esikatselussa. Kun sovellus on julkaistu GitHub Pagesissa, kartta ja paikkahaut toimivat.';
+const NOTE_NET='Paikkahaku ei onnistunut. Haku tarvitsee verkkoyhteyden, eikä se toimi Clauden esikatselussa. Julkaistuna GitHub Pagesissa haku toimii. Jos olet jo siellä, kokeile hetken päästä uudelleen.';
+let tmode='walk',start={lat:62.7903,lon:22.8403,name:'Seinäjoki'},map=null,ring=null,startMk=null,layer=null,tileOk=0,tileErr=0,lastP=[],marks=[],lastRun=null,curIdeas=[];
+try{const sv=JSON.parse(localStorage.getItem('kipina-kartta')||'null');if(sv){if(sv.start&&isFinite(sv.start.lat)) start=sv.start;if(TM[sv.t]) tmode=sv.t;}}catch(e){}
+const saveK=()=>{try{localStorage.setItem('kipina-kartta',JSON.stringify({start,t:tmode}));}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hav(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h));}
+const fmtKm=k=>k<1?Math.round(k*1000)+' m':k.toFixed(k<10?1:0).replace('.',',')+' km';
+function fmtT(k){const T=TM[tmode],mn=Math.max(1,Math.round(k*T.f/T.v*60));return mn<60?`n. ${mn} min`:`n. ${Math.floor(mn/60)} h ${mn%60} min`;}
+function kNote(t){const n=$('mapNote');n.hidden=!t;n.textContent=t||'';}
+function kStatus(t){$('kstatus').textContent=t||'';}
+function dirURL(pts){
+  const last=pts[pts.length-1],mid=pts.slice(0,-1);
+  return `https://www.google.com/maps/dir/?api=1&origin=${start.lat.toFixed(5)},${start.lon.toFixed(5)}&destination=${last.lat.toFixed(5)},${last.lon.toFixed(5)}${mid.length?'&waypoints='+encodeURIComponent(mid.map(p=>p.lat.toFixed(5)+','+p.lon.toFixed(5)).join('|')):''}&travelmode=${TM[tmode].g}`;
+}
+function initMap(){
+  if(map) return;
+  if(!window.L){kNote('Karttakirjasto ei latautunut. Kartta tarvitsee verkkoyhteyden.');return;}
+  map=L.map('map',{scrollWheelZoom:false}).setView([start.lat,start.lon],12);
+  const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-tekijät'}).addTo(map);
+  tl.on('tileload',()=>{tileOk++;if(tileOk===1&&$('mapNote').textContent===NOTE_OFF) kNote('');});
+  tl.on('tileerror',()=>{tileErr++;if(!tileOk&&tileErr>=4) kNote(NOTE_OFF);});
+  layer=L.layerGroup().addTo(map);
+  map.on('click',e=>setStart(e.latlng.lat,e.latlng.lng,'Valittu piste'));
+  drawStart(true);
+}
+const pinIcon=(cls,html,sz)=>L.divIcon({className:'pin '+(cls||''),html:html||'<i></i>',iconSize:[sz||22,sz||22]});
+function drawStart(fit){
+  $('startName').textContent=start.name;
+  document.querySelectorAll('#tm button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tmode)));
+  if(!map) return;
+  const acc=getComputedStyle(document.body).getPropertyValue('--acc').trim()||'#ecc79c';
+  if(ring) ring.remove();
+  if(startMk) startMk.remove();
+  ring=L.circle([start.lat,start.lon],{radius:TM[tmode].km*1000,color:'#a3203c',weight:2,dashArray:'6 6',fillColor:acc,fillOpacity:.12,interactive:false}).addTo(map);
+  startMk=L.marker([start.lat,start.lon],{icon:pinIcon('st','<i></i>',26),interactive:false,zIndexOffset:1000}).addTo(map);
+  if(fit) map.fitBounds(ring.getBounds(),{padding:[12,12]});
+}
+function resetResults(){if(layer) layer.clearLayers();lastP=[];marks=[];$('klist').innerHTML='';kStatus('');}
+function setStart(lat,lon,name){start={lat:+lat,lon:+lon,name};saveK();resetResults();drawStart(true);}
+function setT(t){tmode=t;saveK();resetResults();renderIdeas();drawStart(true);}
+async function overpass(q){
+  let last=new Error('ei yhteyttä');
+  for(const u of OVER){
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),40000);
+    try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(to);if(r.ok) return await r.json();last=new Error('HTTP '+r.status);}
+    catch(e){clearTimeout(to);last=e;}
+  }
+  throw last;
+}
+const around=()=>`(around:${TM[tmode].km*1000},${start.lat.toFixed(5)},${start.lon.toFixed(5)})`;
+const catQ=cats=>`[out:json][timeout:30];(${[...new Set(cats)].flatMap(c=>CAT[c].q).map(f=>`nwr${f}${around()};`).join('')});out center 400;`;
+function toPlaces(js,loose){
+  const seen=new Set(),km=TM[tmode].km;
+  return (js.elements||[]).map(e=>{
+    const lat=e.lat??(e.center&&e.center.lat),lon=e.lon??(e.center&&e.center.lon),t=e.tags||{};
+    if(lat==null||lon==null) return null;
+    let lab=tagLabel(t);
+    if(!lab&&loose&&(t.amenity||t.tourism||t.leisure||t.historic||t.shop||t.craft)) lab='Paikka';
+    const key=e.type+e.id;
+    if(!lab||seen.has(key)) return null;
+    seen.add(key);
+    return {lat:+lat,lon:+lon,t,lab,name:t.name||lab,d:hav(start.lat,start.lon,+lat,+lon)};
+  }).filter(p=>p&&p.d<=km).sort((a,b)=>a.d-b.d);
+}
+function popHTML(p){
+  const w=p.t.website||p.t['contact:website']||'';
+  return `<b>${esc(p.name)}</b><br>${esc(p.lab)} · ${fmtKm(p.d)}${p.t.opening_hours?`<br>Aukiolo (OSM): ${esc(p.t.opening_hours)}`:''}<br>${/^https?:\/\//i.test(w)?`<a href="${esc(w)}" target="_blank" rel="noopener">Kotisivu</a> · `:''}<a href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a>`;
+}
+const rowHTML=(p,i,step)=>`<div class="krow"><div>${step?`<em>${esc(step)}</em>`:''}<b>${esc(p.name)}</b><span>${esc(p.lab)} · ${fmtKm(p.d)} linnuntietä · ${fmtT(p.d)}</span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a></div></div>`;
+function noHits(title){
+  kStatus('');
+  const T=TM[tmode],nx=TORDER[TORDER.indexOf(tmode)+1];
+  $('klist').innerHTML=`<div class="none"><h2>Ei löytynyt</h2><p>Hakualueelta (${T.n.toLowerCase()} enintään ${T.km} km) ei löytynyt: ${esc(title)}. Kokeile pidempää matkaa tai kysy promptigeneraattorin avulla.</p><div class="acts">${nx?`<button class="btn" type="button" data-kwide="${nx}">Hae pidemmältä: ${TM[nx].n.toLowerCase()} ${TM[nx].km} km</button>`:''}<button class="btn pri" type="button" data-kpg="${esc(title)}">Avaa promptigeneraattori</button></div></div>`;
+}
+function showPlaces(P,title,tip){
+  lastP=P.slice(0,30);marks=[];
+  if(!P.length){noHits(title);return;}
+  P.slice(0,150).forEach((p,i)=>{const mk=L.marker([p.lat,p.lon],{icon:pinIcon()}).bindPopup(popHTML(p)).addTo(layer);if(i<30) marks.push(mk);});
+  const T=TM[tmode];
+  kStatus(`${P.length} ${P.length===1?'paikka':'paikkaa'}: ${title}, ${T.n.toLowerCase()} enintään ${T.km} km`);
+  $('klist').innerHTML=(tip?`<p class="ktip">${esc(tip)}</p>`:'')+lastP.map((p,i)=>rowHTML(p,i)).join('');
+  map.fitBounds(L.latLngBounds(lastP.map(p=>[p.lat,p.lon]).concat([[start.lat,start.lon]])),{padding:[28,28],maxZoom:15});
+}
+async function runQ(q,title,tip,loose){
+  initMap();
+  if(!map) return;
+  resetResults();
+  kStatus(`Haetaan: ${title}…`);
+  let js;
+  try{js=await overpass(q);}catch(e){kStatus('');kNote(NOTE_NET);return;}
+  if($('mapNote').textContent===NOTE_NET) kNote('');
+  showPlaces(toPlaces(js,loose),title,tip);
+}
+function runIdea(it){lastRun=()=>runIdea(it);runQ(catQ(it.c),it.t.toLowerCase(),it.d);}
+function reqSearch(raw){
+  const q=raw.trim();if(!q) return;
+  const ws=norm(q).split(/\s+/).filter(Boolean);
+  const cats=[...new Set(SYN.filter(([k])=>ws.some(w=>w.startsWith(k))).map(x=>x[1]))];
+  lastRun=()=>reqSearch(raw);
+  if(cats.length){runQ(catQ(cats),`”${q}”`,'');return;}
+  const nm=q.replace(/[.*+?^${}()|[\]\\"]/g,' ').replace(/\s+/g,' ').trim();
+  if(!nm) return;
+  runQ(`[out:json][timeout:30];nwr["name"~"${nm}",i]${around()};out center 200;`,`”${q}”`,'',true);
+}
+async function runPlan(){
+  const P0=PLANS[tmode](),cats=P0.s.flatMap(x=>x[1]);
+  lastRun=runPlan;
+  initMap();
+  if(!map) return;
+  resetResults();
+  kStatus(`Kootaan suunnitelmaa: ${P0.t.toLowerCase()}…`);
+  let js;
+  try{js=await overpass(catQ(cats));}catch(e){kStatus('');kNote(NOTE_NET);return;}
+  const all=toPlaces(js),chosen=[],steps=[];
+  let prev={lat:start.lat,lon:start.lon};
+  P0.s.forEach(([lab,cs])=>{
+    const c=all.filter(p=>!chosen.includes(p)&&cs.some(k=>CAT[k].m(p.t))).sort((a,b)=>hav(prev.lat,prev.lon,a.lat,a.lon)-hav(prev.lat,prev.lon,b.lat,b.lon))[0];
+    if(c){chosen.push(c);steps.push(lab);prev=c;}
+  });
+  if(!chosen.length){noHits(P0.t.toLowerCase());return;}
+  lastP=chosen;marks=chosen.map((p,i)=>L.marker([p.lat,p.lon],{icon:pinIcon('nu',`<i>${i+1}</i>`,28)}).bindPopup(popHTML(p)).addTo(layer));
+  L.polyline([[start.lat,start.lon]].concat(chosen.map(p=>[p.lat,p.lon])),{color:'#a3203c',weight:3,dashArray:'2 8',lineCap:'round'}).addTo(layer);
+  let len=0,pv=start;chosen.forEach(p=>{len+=hav(pv.lat,pv.lon,p.lat,p.lon);pv=p;});
+  kStatus(`Iltasuunnitelma: ${P0.t}, ${chosen.length} pysähdystä, yhteensä noin ${fmtKm(len)} linnuntietä`);
+  $('klist').innerHTML=(chosen.length<P0.s.length?`<p class="ktip">Kaikille vaiheille ei löytynyt paikkaa tältä alueelta, joten suunnitelma on lyhyempi.</p>`:'')+chosen.map((p,i)=>rowHTML(p,i,`${i+1}. ${steps[i]}`)).join('')+`<p class="startrow"><a class="btn pri" href="${esc(dirURL(chosen))}" target="_blank" rel="noopener">Koko reitti karttasovellukseen</a></p>`;
+  map.fitBounds(L.latLngBounds(chosen.map(p=>[p.lat,p.lon]).concat([[start.lat,start.lon]])),{padding:[36,36],maxZoom:15});
+}
+function renderIdeas(){
+  curIdeas=IDEAS[tmode].filter(i=>(i.m||'kl').includes(mode));
+  const P0=PLANS[tmode]();
+  $('ideas').innerHTML=`<button class="idea plan" type="button" data-plan="1"><b>Iltasuunnitelma: ${P0.t}</b><span>${P0.s.map(x=>x[0]).join(' → ')}. Kolme pysähdystä toistensa lähellä ja valmis reitti.</span></button>`+curIdeas.map((it,i)=>`<button class="idea" type="button" data-i="${i}"><b>${it.t}</b><span>${it.d}</span></button>`).join('');
+}
+function showMap(){const mb=$('mapbox');if(!mb.classList.contains('big')) mb.scrollIntoView({behavior:smooth(),block:'center'});}
+
+/* Reititys */
+function route(){
+  const m=location.hash.slice(1).match(/^(mies|nainen)(-liekki)?$/);
+  if(m){
+    sex=m[1]==='mies'?'m':'n';mode=m[2]?'l':'k';
+    const b=document.body,suf=mode==='l'?'-liekki':'';
+    b.dataset.g=sex;b.dataset.mode=mode;
+    $('start').hidden=true;$('app').hidden=false;
+    $('segM').href='#mies'+suf;$('segN').href='#nainen'+suf;
+    $('modeK').href='#'+m[1];$('modeL').href='#'+m[1]+'-liekki';
+    const cur=(el,on)=>on?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current');
+    cur($('segM'),sex==='m');cur($('segN'),sex==='n');cur($('modeK'),mode==='k');cur($('modeL'),mode==='l');
+    $('q').placeholder=mode==='l'?'Hae: ensimmäinen suudelma, kotiin, hääpäivä…':'Hae: pikkujoulut, työkaveri, lavatanssit…';
+    renderGuide();renderNext();tutka();renderIdeas();doSearch();
+    if(!$('main').hidden){initMap();if(map){map.invalidateSize();drawStart(false);}}
+    window.scrollTo(0,0);
+  }else{
+    sex=null;mode='k';delete document.body.dataset.g;delete document.body.dataset.mode;
+    $('app').hidden=true;$('start').hidden=false;
+    window.scrollTo(0,0);
+  }
+}
+
+/* Tapahtumat */
+let tm;
+$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(doSearch,160);});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(tm);doSearch();$('q').blur();}if(e.key==='Escape') clearSearch();});
+$('clr').addEventListener('click',clearSearch);
+$('noneYes').addEventListener('click',()=>openPG($('q').value.trim()));
+$('noneNo').addEventListener('click',clearSearch);
+$('noneAlt').addEventListener('click',()=>{location.hash=$('noneAlt').dataset.h;});
+document.addEventListener('click',e=>{
+  const pg=e.target.closest('[data-pg]');if(pg){openPG($('q').value.trim());return;}
+  const c=e.target.closest('#nav button');if(c){const s=$('c-'+c.dataset.c);if(s) s.scrollIntoView({behavior:smooth(),block:'start'});return;}
+  const k=e.target.closest('.chip');if(k) goCard(k.dataset.k);
+});
+$('qs').addEventListener('change',tutka);
+$('tReset').addEventListener('click',()=>{(mode==='l'?QL:QK).forEach(q=>{$(q.id).checked=false;});tutka();});
+$('pgForm').addEventListener('input',build);
+$('pgForm').addEventListener('change',build);
+$('pgForm').addEventListener('submit',e=>e.preventDefault());
+$('pgClose').addEventListener('click',closePG);
+$('pg').addEventListener('click',e=>{if(e.target===$('pg')) closePG();});
+$('pgCopy').addEventListener('click',async()=>{
+  const t=$('pgOut').textContent;
+  try{await navigator.clipboard.writeText(t);$('pgMsg').textContent='Kopioitu. Liitä se Claudeen.';}
+  catch(err){const r=document.createRange();r.selectNodeContents($('pgOut'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('pgMsg').textContent='Teksti on valittu. Kopioi se puhelimen valikosta.';}
+});
+
+/* Kartan tapahtumat */
+$('tm').addEventListener('click',e=>{const b=e.target.closest('button');if(b) setT(b.dataset.t);});
+$('mapBig').addEventListener('click',()=>{const mb=$('mapbox'),big=mb.classList.toggle('big');$('mapBig').textContent=big?'Pienennä':'Suurenna';document.documentElement.style.overflow=big?'hidden':'';if(map) setTimeout(()=>map.invalidateSize(),50);});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mapbox').classList.contains('big')) $('mapBig').click();});
+$('geoBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){kStatus('Laite ei anna sijaintia. Napauta karttaa tai hae paikkakunta.');return;}
+  kStatus('Haetaan sijaintia…');
+  navigator.geolocation.getCurrentPosition(p=>{setStart(p.coords.latitude,p.coords.longitude,'Oma sijainti');},()=>kStatus('Sijaintia ei saatu. Napauta karttaa tai hae paikkakunta.'),{timeout:10000,maximumAge:300000});
+});
+$('placeForm').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('placeQ').value.trim();if(!q) return;
+  kStatus('Haetaan paikkaa…');
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=fi&accept-language=fi&q=${encodeURIComponent(q)}`);const j=await r.json();
+    if(j&&j[0]){setStart(j[0].lat,j[0].lon,String(j[0].display_name||q).split(',')[0]);$('placeQ').value='';}else kStatus('Paikkaa ei löytynyt. Kokeile toista nimeä tai napauta karttaa.');}
+  catch(err){kStatus('');kNote(NOTE_NET);}
+});
+$('reqForm').addEventListener('submit',e=>{e.preventDefault();$('reqQ').blur();reqSearch($('reqQ').value);});
+$('ideas').addEventListener('click',e=>{
+  const b=e.target.closest('.idea');if(!b) return;
+  if(b.dataset.plan) runPlan();else runIdea(curIdeas[+b.dataset.i]);
+  showMap();
+});
+$('surprise').addEventListener('click',()=>{const n=curIdeas.length+1,i=Math.floor(Math.random()*n);if(i===curIdeas.length) runPlan();else runIdea(curIdeas[i]);showMap();});
+$('klist').addEventListener('click',e=>{
+  const s=e.target.closest('[data-show]');
+  if(s){const i=+s.dataset.show,p=lastP[i];if(p&&map){showMap();map.setView([p.lat,p.lon],16);if(marks[i]) marks[i].openPopup();}return;}
+  const w=e.target.closest('[data-kwide]');if(w){setT(w.dataset.kwide);if(lastRun) lastRun();return;}
+  const g=e.target.closest('[data-kpg]');
+  if(g){const T=TM[tmode];openPG(`Etsin treffipaikkaa: ${g.dataset.kpg}. Liikumme ${T.n.toLowerCase()}, enintään ${T.km} km lähtöpisteestä ${start.name}.`);$('pgPlace').value='treffit';build();}
+});
+
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#guide',list().map(c=>({Osio:CN[c.c],Otsikko:c.t,Arvio:c.r?RL[c.r]:'',Kuvaus:c.l,Toimii:(c.ok||[]).join('; '),Vältä:(c.no||[]).join('; '),Vinkki:c.v||''}))));
+
+tutka();
+route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
