@@ -808,12 +808,12 @@ const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','re
 const OVER=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.osm.jp/api/interpreter'];
 const GT={cafe:'kahvila',rest:'ravintola',bar:'baari',ice:'jäätelöbaari',park:'puisto',beach:'uimaranta',view:'näköalapaikka',bird:'lintutorni',museum:'museo',culture:'teatteri',cinema:'elokuvateatteri',picnic:'nuotiopaikka',laavu:'laavu',dance:'tanssilava',sauna:'yleinen sauna',spa:'kylpylä',manor:'kartano',lighthouse:'majakka',nature:'kansallispuisto',winery:'viinitila',hotel:'hotelli',fun:'minigolf',attraction:'nähtävyys'};
 const ZOOM={walk:14,bike:13,ebike:11,car:9};
-const NQ={cafe:['[Cafe]'],rest:['[Restaurant]'],bar:['[Bar]','[Pub]'],ice:['[Ice Cream]'],park:['[Park]'],beach:['[Beach]','uimaranta','[Beach Resort]'],view:['[Viewpoint]','näkötorni'],bird:['lintutorni'],museum:['[Museum]'],culture:['[Theatre]','[Arts Centre]'],cinema:['[Cinema]'],picnic:['[Picnic Site]','[Barbecue]'],laavu:['laavu','[Shelter]'],dance:['tanssilava','lava'],sauna:['[Sauna]','sauna'],spa:['[Water Park]','kylpylä'],manor:['[Manor]','[Castle]'],lighthouse:['[Lighthouse]'],nature:['[National Park]','[Nature Reserve]'],winery:['[Winery]','[Brewery]'],hotel:['[Hotel]'],fun:['[Miniature Golf]'],attraction:['[Attraction]']};
+const NQ={cafe:['[Cafe]'],rest:['[Restaurant]'],bar:['[Bar]','[Pub]'],ice:['[Ice Cream]'],park:['[Park]'],beach:['uimaranta','[Beach]','[Beach Resort]'],view:['[Viewpoint]','näkötorni'],bird:['lintutorni'],museum:['[Museum]'],culture:['[Theatre]','[Arts Centre]'],cinema:['[Cinema]'],picnic:['[Picnic Site]','[Barbecue]'],laavu:['laavu','[Shelter]'],dance:['tanssilava','lava'],sauna:['[Sauna]','sauna'],spa:['[Water Park]','kylpylä'],manor:['[Manor]','[Castle]'],lighthouse:['[Lighthouse]'],nature:['[National Park]','[Nature Reserve]'],winery:['[Winery]','[Brewery]'],hotel:['[Hotel]'],fun:['[Miniature Golf]'],attraction:['[Attraction]']};
 const NLAB={bird:'Lintutorni',laavu:'Laavu',dance:'Tanssilava',sauna:'Sauna',spa:'Kylpylä',beach:'Uimaranta',view:'Näkötorni'};
 const gmURL=term=>`https://www.google.com/maps/search/${encodeURIComponent(term)}/@${start.lat.toFixed(5)},${start.lon.toFixed(5)},${ZOOM[tmode]}z`;
 const NOTE_OFF='Karttapohja ei lataudu tässä näkymässä, esimerkiksi Clauden esikatselussa. Kun sovellus on julkaistu GitHub Pagesissa, kartta ja paikkahaut toimivat.';
 const inPreview=!/github\.io$/.test(location.hostname);
-let tmode='walk',start={lat:62.7903,lon:22.8403,name:'Seinäjoki'},map=null,ring=null,startMk=null,layer=null,tileOk=0,tileErr=0,lastP=[],marks=[],lastRun=null,curIdeas=[];
+let runId=0,tmode='walk',start={lat:62.7903,lon:22.8403,name:'Seinäjoki'},map=null,ring=null,startMk=null,layer=null,tileOk=0,tileErr=0,lastP=[],marks=[],lastRun=null,curIdeas=[];
 try{const sv=JSON.parse(localStorage.getItem('kipina-kartta')||'null');if(sv){if(sv.start&&isFinite(sv.start.lat)) start=sv.start;if(TM[sv.t]) tmode=sv.t;}}catch(e){}
 const saveK=()=>{try{localStorage.setItem('kipina-kartta',JSON.stringify({start,t:tmode}));}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -849,7 +849,7 @@ function drawStart(fit){
   startMk=L.marker([start.lat,start.lon],{icon:pinIcon('st','<i></i>',26),interactive:false,zIndexOffset:1000}).addTo(map);
   if(fit) map.fitBounds(ring.getBounds(),{padding:[12,12]});
 }
-function resetResults(){if(layer) layer.clearLayers();lastP=[];marks=[];$('klist').innerHTML='';kStatus('');}
+function resetResults(){runId++;if(layer) layer.clearLayers();lastP=[];marks=[];$('klist').innerHTML='';kStatus('');}
 function setStart(lat,lon,name){start={lat:+lat,lon:+lon,name};saveK();resetResults();drawStart(true);}
 function setT(t){tmode=t;saveK();resetResults();renderIdeas();drawStart(true);}
 function qHash(q){let h=0;for(let i=0;i<q.length;i++) h=(h*31+q.charCodeAt(i))|0;return 'kq'+h;}
@@ -864,8 +864,9 @@ function cachePut(q,j){
 async function overpass(q){
   const hit=cacheGet(q);
   if(hit) return hit;
-  const errs=[];
+  const errs=[],tok=runId;
   for(const u of OVER){
+    if(tok!==runId) break;
     const host=new URL(u).hostname.replace(/^overpass\./,'');
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
     try{
@@ -891,8 +892,9 @@ async function nomFetch(params){
   catch(e){clearTimeout(to);throw new Error(e.name==='AbortError'?'aikakatkaisu':(/^\d+$/.test(e.message)?e.message:'ei yhteyttä'));}
 }
 async function nominatim(items,bounded){
-  const out=[],seen=new Set(),errs=[];
+  const out=[],seen=new Set(),errs=[],tok=runId;
   for(const it of items){
+    if(tok!==runId) break;
     const prm={q:it.q,format:'jsonv2',limit:'40',viewbox:vbox(),bounded:bounded?'1':'0',extratags:'1','accept-language':'fi'};
     const key='nm|'+JSON.stringify(prm);
     let arr=cacheGet(key);
@@ -917,8 +919,9 @@ function catItems(cats,few){
 }
 async function fetchPlaces(cats,few){
   const order=tmode==='car'?['op','nm']:['nm','op'];
-  let errs=[],empty=null;
+  let errs=[],empty=null;const tok=runId;
   for(const src of order){
+    if(tok!==runId) return {elements:[]};
     try{
       if(src==='op') return await overpass(catQ(cats));
       const j=await nominatim(catItems(cats,few),true);
@@ -931,8 +934,9 @@ async function fetchPlaces(cats,few){
   const e=new Error('all');e.errs=errs;throw e;
 }
 async function fetchByName(q,nm){
-  let okEmpty=false;
+  let okEmpty=false;const tok=runId;
   try{const j=await nominatim([{q,test:t=>!!t.name}],false);if(j.elements.length) return j;okEmpty=!j._errs.length;}catch(e){}
+  if(tok!==runId) return {elements:[]};
   try{return await overpass(`[out:json][timeout:30];nwr["name"~"${nm}",i]${around()};out center 200;`);}
   catch(e){if(okEmpty) return {elements:[]};throw e;}
 }
@@ -978,9 +982,11 @@ async function runQ(fetcher,title,tip,loose,term){
   initMap();
   if(!map) return;
   resetResults();
+  const my=++runId;
   kStatus(`Haetaan: ${title}…`);
   let js;
-  try{js=await fetcher();}catch(e){netFail(title,term||title,e.errs);return;}
+  try{js=await fetcher();}catch(e){if(my===runId) netFail(title,term||title,e.errs);return;}
+  if(my!==runId) return;
   showPlaces(toPlaces(js,loose),title,tip);
 }
 function runIdea(it){lastRun=()=>runIdea(it);runQ(()=>fetchPlaces(it.c),it.t.toLowerCase(),it.d,false,GT[it.c[0]]);}
@@ -1000,9 +1006,11 @@ async function runPlan(){
   initMap();
   if(!map) return;
   resetResults();
+  const my=++runId;
   kStatus(`Kootaan suunnitelmaa: ${P0.t.toLowerCase()}…`);
   let js;
-  try{js=await fetchPlaces(P0.s.flatMap(x=>x[1].slice(0,2)),true);}catch(e){netFail(P0.t.toLowerCase(),GT[P0.s[0][1][0]],e.errs);return;}
+  try{js=await fetchPlaces(cats,true);}catch(e){if(my===runId) netFail(P0.t.toLowerCase(),GT[P0.s[0][1][0]],e.errs);return;}
+  if(my!==runId) return;
   const all=toPlaces(js),chosen=[],steps=[];
   let prev={lat:start.lat,lon:start.lon};
   P0.s.forEach(([lab,cs])=>{
