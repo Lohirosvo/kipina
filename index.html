@@ -230,6 +230,8 @@ body[data-mode=l][data-g=n]{--acc:#ff98b0}
 .krow .pt{color:var(--acc);font-weight:600}
 .pin.ev i{background:#e0a23a;border-color:#fff}
 .kmore{margin-top:10px}
+.kacts .btn[hidden]{display:none}
+.kacts{flex-wrap:wrap}
 .ksmall a,#klist .none a:not(.btn){color:var(--acc)}
 </style>
 <section class="kartta band" id="kartta">
@@ -476,7 +478,7 @@ dialog::backdrop{background:rgba(10,2,5,.72)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.21-2'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION='2026.12.21-3'; /* päivitä samalla sw.js:n VERSION */
 const CATS=[['perus','Perusteet'],['hetket','Hetket'],['paikat','Paikat'],['henk','Henkilöt ja asemat'],['juhlat','Juhlat ja merkkipäivät'],['bileet','Bileet'],['arki','Arki'],['sanat','Sanat ja aloitukset'],['viestit','Viestit ja sovellukset'],['pari','Oman kumppanin kanssa'],['ei','Kun vastaus on ei'],['laki','Laki lyhyesti']];
 const LCATS=[['lperus','Viettelyn perusta'],['lvaihe','Vaiheet'],['ltref','Treffit'],['lkos','Kosketus ja suudelma'],['lkutsu','Kutsu ja ovella'],['lpuhe','Sanat ja viestit'],['lpari','Oman kumppanin kanssa'],['ljuhla','Juhlat ja merkkipäivät'],['lei','Kun hän ei halua'],['laki','Laki lyhyesti']];
 const CN=Object.fromEntries(CATS.concat(LCATS));
@@ -880,7 +882,7 @@ const PLANS={
 const SYN=[['kahvi','cafe'],['ravintol','rest'],['illalli','rest'],['lounas','rest'],['syöm','rest'],['baari','bar'],['pubi','bar'],['jääte','ice'],['puist','park'],['ranta','beach'],['uima','beach'],['näköal','view'],['näkötorn','view'],['torni','view'],['lintu','bird'],['museo','museum'],['galler','museum'],['taide','museum'],['teatter','culture'],['konsert','culture'],['kulttuur','culture'],['elokuv','cinema'],['leffa','cinema'],['kino','cinema'],['piknik','picnic'],['eväs','picnic'],['nuotio','picnic'],['grilli','picnic'],['laavu','laavu'],['kota','laavu'],['tanssi','dance'],['lava','dance'],['sauna','sauna'],['löyly','sauna'],['avanto','sauna'],['kylpyl','spa'],['vesipuist','spa'],['kartano','manor'],['linna','manor'],['majak','lighthouse'],['kansallispuist','nature'],['luonto','nature'],['suojelu','nature'],['retkeil','nature'],['viini','winery'],['panimo','winery'],['olut','winery'],['hotel','hotel'],['yöpy','hotel'],['majoit','hotel'],['minigolf','fun'],['keila','fun'],['nähtäv','attraction']];
 /* Kipinän omat varapaikat: näytetään vain, jos haku ei muuten löydä niitä */
 const SEED=[
-  {id:'tanelin-avantosauna',name:'Tanelinlammen avantosauna',lat:62.7953,lon:22.9119,tags:{leisure:'sauna'},cats:['sauna','beach'],words:['avanto','avantosauna','sauna','löyly','tanelin','talviuinti'],dup:/sauna|avanto/i,hours:'syys–huhtikuu ma–la 15–22 (Lakeuden avantouimarit ry, Visit Seinäjoki)'}
+  {id:'tanelin-avantosauna',name:'Tanelinlammen avantosauna',lat:62.7953,lon:22.9119,tags:{leisure:'sauna'},cats:['sauna','beach'],words:['avanto','avantosauna','sauna','löyly','tanelin','talviuinti'],dup:/sauna|avanto/i,hours:'syys–huhtikuu ma–la 15–22 (Lakeuden avantouimarit ry, Visit Seinäjoki)',web:'https://visitseinajokiregion.fi/?p=39458'}
 ];
 function addSeeds(js,ctx){
   if(!ctx) return js;
@@ -889,7 +891,7 @@ function addSeeds(js,ctx){
     const hit=sd.cats.some(c=>cs.includes(c))||ws.some(w=>sd.words.some(k=>w.startsWith(k)||k.startsWith(w)));
     if(!hit) continue;
     const dup=els.some(e=>{const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);return la!=null&&hav(la,lo,sd.lat,sd.lon)<0.4&&sd.dup.test((e.tags||{}).name||'');});
-    if(!dup) els.push({type:'seed',id:sd.id,lat:sd.lat,lon:sd.lon,tags:Object.assign({name:sd.name,_hours:sd.hours},sd.tags)});
+    if(!dup) els.push({type:'seed',id:sd.id,lat:sd.lat,lon:sd.lon,tags:Object.assign({name:sd.name,_hours:sd.hours},sd.web?{website:sd.web}:{},sd.tags)});
   }
   return {elements:els};
 }
@@ -1094,14 +1096,68 @@ function toPlaces(js,loose){
     const key=e.type+e.id;
     if(!lab||seen.has(key)) return null;
     seen.add(key);
-    return {lat:+lat,lon:+lon,t,lab,name:t.name||lab,p:placeP(t),d:hav(start.lat,start.lon,+lat,+lon)};
+    const ot=OT[e.type];
+    return {lat:+lat,lon:+lon,t,lab,name:t.name||lab,p:placeP(t),oid:ot&&/^\d+$/.test(String(e.id))?ot+e.id:null,d:hav(start.lat,start.lon,+lat,+lon)};
   }).filter(p=>p&&p.d<=km).sort((a,b)=>a.d-b.d);
 }
-function popHTML(p){
-  const w=p.t.website||p.t['contact:website']||'';
-  return `<b>${esc(p.name)}</b><br>${esc(p.lab)} · ${fmtKm(p.d)}${p.p!=null?' · '+PLAB[p.p]+' (arvio)':''}${p.t._hours?`<br>Aukiolo: ${esc(p.t._hours)}`:p.t.opening_hours?`<br>Aukiolo (OSM): ${esc(p.t.opening_hours)}`:''}<br>${/^https?:\/\//i.test(w)?`<a href="${esc(w)}" target="_blank" rel="noopener">Kotisivu</a> · `:''}<a href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a>`;
+/* Nettisivut: OSM:n website-merkintä. Photon ei palauta sitä, joten listan paikoille haetaan
+   tiedot yhdellä Nominatim lookup -kutsulla (enintään 50 kohdetta). Tulokset tallennetaan 30 päiväksi. */
+const OT={node:'N',way:'W',relation:'R',N:'N',W:'W',R:'R'};
+function cleanURL(u){
+  u=String(u||'').trim().split(/[;\s]+/)[0];
+  if(!u) return '';
+  if(!/^https?:\/\//i.test(u)){if(/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u)) u='https://'+u;else return '';}
+  return /^https?:\/\/[^\s"'<>]+$/i.test(u)?u:'';
 }
-const rowHTML=(p,i,step)=>`<div class="krow"><div>${step?`<em>${esc(step)}</em>`:''}<b>${esc(p.name)}</b><span>${esc(p.lab)} · ${fmtKm(p.d)} linnuntietä · ${fmtT(p.d)}${p.p!=null?` · <span class="pt" style="display:inline" title="Hinta-arvio paikan tyypistä">${PLAB[p.p]}</span>`:''}</span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a></div></div>`;
+const webOf=t=>cleanURL(t.website||t['contact:website']||t.url||'');
+const GENERIC=/^(oma sijainti|valittu piste)$/i;
+const searchURL=(name,where)=>'https://www.google.com/search?q='+encodeURIComponent(name+(where&&!GENERIC.test(where)?' '+where:''));
+function popHTML(p){
+  const w=webOf(p.t);
+  return `<b>${esc(p.name)}</b><br>${esc(p.lab)} · ${fmtKm(p.d)}${p.p!=null?' · '+PLAB[p.p]+' (arvio)':''}${p.t._hours?`<br>Aukiolo: ${esc(p.t._hours)}`:p.t.opening_hours?`<br>Aukiolo (OSM): ${esc(p.t.opening_hours)}`:''}<br>${w?`<a href="${esc(w)}" target="_blank" rel="noopener">Nettisivu</a>`:`<a href="${esc(searchURL(p.name,start.name))}" target="_blank" rel="noopener">Hae netistä</a>`} · <a href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a>`;
+}
+let webMap=null;
+function webStore(){
+  if(!webMap){webMap={};try{webMap=JSON.parse(localStorage.getItem('kipina-web')||'{}')||{};}catch(e){webMap={};}}
+  return webMap;
+}
+function webSave(){
+  try{
+    const m=webStore(),ks=Object.keys(m);
+    if(ks.length>400) ks.sort((a,b)=>m[a].t-m[b].t).slice(0,ks.length-400).forEach(k=>delete m[k]);
+    localStorage.setItem('kipina-web',JSON.stringify(m));
+  }catch(e){}
+}
+async function enrichWeb(P,my){
+  const m=webStore(),now=Date.now();
+  const need=[...new Set(P.filter(p=>p.oid&&!webOf(p.t)&&!(m[p.oid]&&now-m[p.oid].t<30*864e5)).map(p=>p.oid))].slice(0,50);
+  if(need.length){
+    const w=lastNom+1100-Date.now();if(w>0) await sleep(w);
+    lastNom=Date.now();
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/lookup?'+new URLSearchParams({osm_ids:need.join(','),format:'jsonv2',extratags:'1'}),{signal:ac.signal});
+      if(!r.ok) throw new Error(String(r.status));
+      const arr=await r.json();
+      need.forEach(id=>{m[id]={t:now,w:'',h:''};});
+      (arr||[]).forEach(x=>{const id=(OT[x.osm_type]||'')+x.osm_id,et=x.extratags||{};if(m[id]) m[id]={t:now,w:webOf(et),h:et.opening_hours||''};});
+      webSave();
+    }catch(e){clearTimeout(to);return 0;}
+    clearTimeout(to);
+  }
+  if(my!==runId) return 0;
+  let n=0;
+  P.forEach((p,i)=>{
+    const c=p.oid&&m[p.oid];
+    if(c&&c.w&&!webOf(p.t)){p.t.website=c.w;if(c.h&&!p.t.opening_hours) p.t.opening_hours=c.h;}
+    const w=webOf(p.t);if(!w) return;
+    n++;
+    const a=document.querySelector(`#klist [data-web="${i}"]`);if(a){a.href=w;a.hidden=false;}
+    if(marks[i]) marks[i].setPopupContent(popHTML(p));
+  });
+  return n;
+}
+const rowHTML=(p,i,step)=>`<div class="krow"><div>${step?`<em>${esc(step)}</em>`:''}<b>${esc(p.name)}</b><span>${esc(p.lab)} · ${fmtKm(p.d)} linnuntietä · ${fmtT(p.d)}${p.p!=null?` · <span class="pt" style="display:inline" title="Hinta-arvio paikan tyypistä">${PLAB[p.p]}</span>`:''}</span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(webOf(p.t)||'#')}" data-web="${i}" target="_blank" rel="noopener"${webOf(p.t)?'':' hidden'}>Nettisivu</a><a class="btn" href="${esc(dirURL([p]))}" target="_blank" rel="noopener">Reitti</a></div></div>`;
 function noHits(title){
   kStatus('');
   const T=TM[tmode],nx=TORDER[TORDER.indexOf(tmode)+1];
@@ -1117,6 +1173,7 @@ function showPlaces(P0,title,tip){
   kStatus(`${P.length} ${P.length===1?'paikka':'paikkaa'}: ${title}, ${T.n.toLowerCase()} enintään ${T.km} km`);
   $('klist').innerHTML=(tip?`<p class="ktip">${esc(tip)}</p>`:'')+lastP.map((p,i)=>rowHTML(p,i)).join('')+budHidden(hid);
   map.fitBounds(L.latLngBounds(lastP.map(p=>[p.lat,p.lon]).concat([[start.lat,start.lon]])),{padding:[28,28],maxZoom:15});
+  enrichWeb(lastP,runId);
 }
 async function runQ(fetcher,title,tip,loose,term,extra,seed){
   initMap();
@@ -1195,6 +1252,7 @@ async function runPlan(){
     +`<p class="ksmall">GPX-tiedoston voi tuoda reitiksi esimerkiksi Sports Trackeriin, Suunto- tai Garmin-sovellukseen. Pisteiden väliset osuudet ovat tiedostossa suoria viivoja.</p>`
     +tuliFor(cats);
   map.fitBounds(L.latLngBounds(chosen.map(p=>[p.lat,p.lon]).concat([[start.lat,start.lon]])),{padding:[36,36],maxZoom:15});
+  enrichWeb(chosen,my);
 }
 function gpxText(title,pts){
   const now=new Date().toISOString();
@@ -1356,10 +1414,11 @@ function toEvents(arr,rg){
     const offers=ev.offers||[],ptxt=offers.map(o=>tx(o&&o.price)).filter(Boolean).join(' / ');
     const free=offers.some(o=>o&&o.is_free===true);
     const tick=offers.map(o=>tx(o&&o.info_url)).find(u=>/^https?:\/\//i.test(u))||'';
-    const info=[tx(ev.info_url)].find(u=>/^https?:\/\//i.test(u||''))||'';
+    const info=cleanURL(tx(ev.info_url))||cleanURL(((ev.external_links||[]).find(x=>x&&/^https?:/i.test(x.link||''))||{}).link);
+    const vweb=cleanURL(tx(loc.info_url));
     const long=!!(st&&et&&et-st>14*36e5);
     const kids=KIDS.test(name)||(ev.audience_max_age!=null&&+ev.audience_max_age<=15);
-    return {ev:1,src:ev._src,id:String(ev.id),lat:pos.lat,lon:pos.lon,name,place,town,st,et,long,free,ptxt,tick,info,kids,
+    return {ev:1,src:ev._src,id:String(ev.id),lat:pos.lat,lon:pos.lon,name,place,town,st,et,long,free,ptxt,tick,info,vweb,kids,
       p:evP(offers,ptxt),when:fmtWhen(st,et,rg,ev.has_start_time!==false),t:{},lab:'Tapahtuma',
       d:hav(start.lat,start.lon,pos.lat,pos.lon),moved:/reschedul|postpon/i.test(ev.event_status||'')};
   }).filter(e=>e&&e.d<=km).sort((a,b)=>(a.long-b.long)||(a.long?a.d-b.d:(a.st-b.st)||(a.d-b.d)));
@@ -1370,12 +1429,19 @@ function evURL(e){
   if(s&&s.url&&/^[\w:.-]+$/.test(e.id)) return s.url(e.id);
   if(e.info) return e.info;
   if(e.tick) return e.tick;
-  return 'https://www.google.com/search?q='+encodeURIComponent(e.name+' '+(e.town||e.place||''));
+  return searchURL(e.name,e.town||e.place||'');
+}
+/* Tapahtuman muut linkit: oma nettisivu, paikan sivu ja liput, ilman tuplia */
+function evLinksOf(e){
+  const main=evURL(e),out=[],seen=new Set([main]);
+  const add=(n,u)=>{if(u&&!seen.has(u)){seen.add(u);out.push([n,u]);}};
+  add('Nettisivu',e.info);add('Liput',e.tick);add('Paikan sivu',e.vweb);
+  return out;
 }
 function evPop(e){
-  return `<b>${esc(e.name)}</b><br>${esc(e.when)}${e.moved?' (aika muuttunut)':''}<br>${esc(e.place)}${e.town&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)}<br>${esc(evPrice(e))}<br><a href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a>${e.tick&&e.tick!==evURL(e)?` · <a href="${esc(e.tick)}" target="_blank" rel="noopener">Liput</a>`:''} · <a href="${esc(dirURL([e]))}" target="_blank" rel="noopener">Reitti</a>`;
+  return `<b>${esc(e.name)}</b><br>${esc(e.when)}${e.moved?' (aika muuttunut)':''}<br>${esc(e.place)}${e.town&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)}<br>${esc(evPrice(e))}<br><a href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a>${evLinksOf(e).map(([n,u])=>` · <a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')} · <a href="${esc(dirURL([e]))}" target="_blank" rel="noopener">Reitti</a>`;
 }
-const evRow=(e,i)=>`<div class="krow"><div><em>${esc(e.when)}${e.moved?' · aika muuttunut':''}</em><b>${esc(e.name)}</b><span>${esc(e.place||e.town)}${e.town&&e.place&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)} · <span class="pt" style="display:inline">${esc(evPrice(e))}</span></span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a></div></div>`;
+const evRow=(e,i)=>`<div class="krow"><div><em>${esc(e.when)}${e.moved?' · aika muuttunut':''}</em><b>${esc(e.name)}</b><span>${esc(e.place||e.town)}${e.town&&e.place&&!e.place.includes(e.town)?', '+esc(e.town):''} · ${fmtKm(e.d)} · <span class="pt" style="display:inline">${esc(evPrice(e))}</span></span></div><div class="kacts"><button class="btn" type="button" data-show="${i}">Kartalla</button><a class="btn" href="${esc(evURL(e))}" target="_blank" rel="noopener">Lisätiedot</a>${(evLinksOf(e).slice(0,1)).map(([n,u])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`;
 function evSrcNote(ok){
   if(!ok.length) return '';
   return `<p class="ksmall">Tapahtumat: ${ok.map(s=>`<a href="${esc(s.web||'#')}" target="_blank" rel="noopener">${esc(s.n)}</a> (${esc(s.by)})`).join(', ')}. Tarkista aika ja liput tapahtuman omalta sivulta. Mukana ovat tapahtumat, joilla on karttapiste.</p>`;
