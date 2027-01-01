@@ -478,7 +478,7 @@ dialog::backdrop{background:rgba(10,2,5,.72)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.21-3'; /* päivitä samalla sw.js:n VERSION */
+const APP_VERSION='2027.01.01-1'; /* päivitä samalla sw.js:n VERSION */
 const CATS=[['perus','Perusteet'],['hetket','Hetket'],['paikat','Paikat'],['henk','Henkilöt ja asemat'],['juhlat','Juhlat ja merkkipäivät'],['bileet','Bileet'],['arki','Arki'],['sanat','Sanat ja aloitukset'],['viestit','Viestit ja sovellukset'],['pari','Oman kumppanin kanssa'],['ei','Kun vastaus on ei'],['laki','Laki lyhyesti']];
 const LCATS=[['lperus','Viettelyn perusta'],['lvaihe','Vaiheet'],['ltref','Treffit'],['lkos','Kosketus ja suudelma'],['lkutsu','Kutsu ja ovella'],['lpuhe','Sanat ja viestit'],['lpari','Oman kumppanin kanssa'],['ljuhla','Juhlat ja merkkipäivät'],['lei','Kun hän ei halua'],['laki','Laki lyhyesti']];
 const CN=Object.fromEntries(CATS.concat(LCATS));
@@ -1715,13 +1715,17 @@ document.querySelectorAll('.appver').forEach(x=>{x.textContent=APP_VERSION;});
 const swHost=/github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 let swReg=null,swLast=0,swReload=false;
 function showUpd(){$('upd').hidden=false;}
+/* Versiot numeroina: banneri vain, jos palvelutyöntekijän versio on uudempi kuin näkyvä sivu.
+   Heti julkaisun jälkeen vanha palvelutyöntekijä vastaa vanhalla versiolla, vaikka sivu on jo uusi. */
+const vnum=v=>String(v).split(/[.-]/).map(Number);
+function vcmp(a,b){const x=vnum(a),y=vnum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;}
 function swCheck(){if(swReg&&Date.now()-swLast>10*6e4){swLast=Date.now();swReg.update().catch(()=>{});}}
 if('serviceWorker' in navigator&&swHost&&window.isSecureContext){
   navigator.serviceWorker.addEventListener('message',e=>{
     const d=e.data||{};
     if(d.type==='kipina-version'){
       document.querySelectorAll('.swst').forEach(x=>{x.textContent=' · tallennettu käytettäväksi myös ilman verkkoa';});
-      if(d.version&&d.version!==APP_VERSION) showUpd();
+      if(d.version){ if(vcmp(d.version,APP_VERSION)>0) showUpd(); else $('upd').hidden=true; }
     }
   });
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
